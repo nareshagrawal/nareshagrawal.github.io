@@ -2,10 +2,21 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import App from "./App.jsx";
-import { caseStudies, experience } from "./data/profile.js";
+import { caseStudies, experience, github, toolsFocus } from "./data/profile.js";
 
 const snapshot = {
   repos: [
+    {
+      name: "Weather-Alert-API",
+      description: "Microservices",
+      url: "https://github.com/nareshagrawal/Weather-Alert-API",
+      homepage: null,
+      stars: 0,
+      forks: 0,
+      topics: [],
+      pushedAt: "2021-06-14T00:00:00Z",
+      languages: [{ name: "Java", pct: 100, color: "#b07219" }],
+    },
     {
       name: "Uber",
       description: "Multi-cloud application",
@@ -52,6 +63,8 @@ describe("App", () => {
     for (const id of ["about", "focus", "work", "experience", "projects", "contact"]) {
       expect(document.getElementById(id)).not.toBeNull();
     }
+    expect(screen.getByRole("heading", { level: 3, name: toolsFocus.title })).toBeInTheDocument();
+    for (const b of toolsFocus.built) expect(screen.getByText(b.name)).toBeInTheDocument();
     for (const c of caseStudies) {
       expect(screen.getByRole("heading", { level: 3, name: c.title })).toBeInTheDocument();
     }
@@ -75,12 +88,28 @@ describe("App", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("features Weather-Alert-API above the grid, pre-rendered, with live stars once loaded", async () => {
+    mockFetch();
+    const html = renderToString(<App />);
+    expect(html).toContain(github.featured.headline);
+    expect(html).toContain("OpenWeatherMap");
+
+    render(<App />);
+    const card = screen.getByRole("heading", { level: 3, name: /^Weather-Alert-API/ }).closest("article");
+    expect(within(card).getByText("Featured project")).toBeInTheDocument();
+    expect(await within(card).findByLabelText("0 stars on GitHub")).toBeInTheDocument();
+    expect(within(card).getByRole("img", { name: "Java 100%" })).toBeInTheDocument();
+    // Not duplicated in the regular grid.
+    expect(screen.getAllByRole("link", { name: /^Weather-Alert-API/ })).toHaveLength(1);
+  });
+
   it("shows live uptime from the probe history", async () => {
     mockFetch();
     render(<App />);
     expect(await screen.findByText("All systems operational")).toBeInTheDocument();
-    expect(screen.getByText("100%")).toBeInTheDocument();
-    expect(screen.getByText(/120 ms avg/)).toBeInTheDocument();
+    const panel = screen.getByRole("complementary", { name: /live status/i });
+    expect(within(panel).getByText("100%")).toBeInTheDocument();
+    expect(within(panel).getByText(/120 ms avg/)).toBeInTheDocument();
   });
 
   it("reports an outage when the latest probe failed", async () => {

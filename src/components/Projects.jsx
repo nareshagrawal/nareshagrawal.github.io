@@ -57,6 +57,51 @@ export function ProjectCard({ project }) {
   );
 }
 
+function FeaturedProject({ project }) {
+  const f = github.featured;
+  const url = project?.url ?? `${profile.links.github}/${f.repo}`;
+  return (
+    <article className="card featured" aria-labelledby="featured-title">
+      <div className="featured__head">
+        <span className="featured__badge">Featured project</span>
+        {project && (
+          <a
+            className="project__stars"
+            href={`${url}/stargazers`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${project.stars} star${project.stars === 1 ? "" : "s"} on GitHub`}
+          >
+            <Icon name="star" size={14} /> {project.stars}
+          </a>
+        )}
+      </div>
+      <h3 id="featured-title" className="featured__title">
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          {f.repo}
+          <span className="visually-hidden"> on GitHub (opens in a new tab)</span>
+        </a>
+      </h3>
+      <p className="featured__headline">{f.headline}</p>
+      <p className="featured__summary">{f.summary}</p>
+      <ol className="flow" aria-label="Data flow">
+        {f.flow.map((step) => (
+          <li key={step} className={step.startsWith("Kafka") ? "flow__step flow__step--bus" : "flow__step"}>
+            <span>{step}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="featured__platform">{f.platform}</p>
+      {project && <LanguageBar languages={project.languages} />}
+      <p className="featured__cta">
+        <a className="btn btn--primary" href={url} target="_blank" rel="noopener noreferrer">
+          <Icon name="github" /> Read the code
+        </a>
+      </p>
+    </article>
+  );
+}
+
 function SkeletonCard() {
   return (
     <div className="card project project--skeleton" aria-hidden="true">
@@ -70,17 +115,21 @@ function SkeletonCard() {
 
 export default function Projects() {
   const { status, projects } = useGitHubProjects();
+  const isFeatured = (p) => p.name.toLowerCase() === github.featured.repo.toLowerCase();
+  const featured = projects.find(isFeatured);
+  const others = projects.filter((p) => !isFeatured(p));
 
   return (
-    <Section id="projects" eyebrow="Open source" title="Earlier work on GitHub">
+    <Section id="projects" eyebrow="Open source" title="Public code on GitHub">
       <p className="section__intro">
-        Projects from grad school and early in my career, kept public. Most of my recent work lives in
-        private company repositories.
+        Projects from grad school and early in my career, kept public so you can read the code. Most of my
+        recent work lives in private company repositories.
       </p>
+      <FeaturedProject project={featured} />
       <div className="projects" aria-busy={status === "loading"}>
         {status === "loading" &&
           Array.from({ length: github.limit }, (_, i) => <SkeletonCard key={i} />)}
-        {status === "ready" && projects.map((p) => <ProjectCard key={p.name} project={p} />)}
+        {status === "ready" && others.map((p) => <ProjectCard key={p.name} project={p} />)}
       </div>
       {status === "error" && (
         <p className="notice">

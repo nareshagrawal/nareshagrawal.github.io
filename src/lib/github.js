@@ -27,17 +27,25 @@ const LANGUAGE_COLORS = {
 
 export const languageColor = (name) => LANGUAGE_COLORS[name] ?? "#8b949e";
 
-/** Repos worth showing: own, not archived, not explicitly excluded. Most-starred first, then most recently pushed. */
-export function selectRepos(repos, { exclude = [], limit = 6 } = {}) {
+/**
+ * Repos worth showing: own, not archived, not explicitly excluded. The `featured` repo
+ * (name or {repo}) comes first regardless of stars; then the top `limit` others,
+ * most-starred first, then most recently pushed.
+ */
+export function selectRepos(repos, { exclude = [], limit = 6, featured } = {}) {
   const hidden = new Set(exclude.map((n) => n.toLowerCase()));
-  return repos
-    .filter((r) => !r.fork && !r.archived && !hidden.has(r.name.toLowerCase()))
+  const featuredName = (typeof featured === "string" ? featured : featured?.repo)?.toLowerCase();
+  const eligible = repos.filter((r) => !r.fork && !r.archived && !hidden.has(r.name.toLowerCase()));
+  const pinned = eligible.filter((r) => r.name.toLowerCase() === featuredName);
+  const rest = eligible
+    .filter((r) => r.name.toLowerCase() !== featuredName)
     .sort(
       (a, b) =>
         (b.stargazers_count ?? 0) - (a.stargazers_count ?? 0) ||
         Date.parse(b.pushed_at) - Date.parse(a.pushed_at),
     )
     .slice(0, limit);
+  return [...pinned, ...rest];
 }
 
 /** Convert GitHub's {language: bytes} map into a sorted list with percentages that sum to ~100. */

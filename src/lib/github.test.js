@@ -28,6 +28,21 @@ describe("selectRepos", () => {
   });
 });
 
+describe("selectRepos featured", () => {
+  it("puts the featured repo first regardless of stars, without counting it toward the limit", () => {
+    const out = selectRepos(
+      [repo("a", { stargazers_count: 5 }), repo("b", { stargazers_count: 3 }), repo("Weather", { stargazers_count: 0 })],
+      { limit: 1, featured: { repo: "weather" } },
+    );
+    expect(out.map((r) => r.name)).toEqual(["Weather", "a"]);
+  });
+
+  it("ignores a featured repo that is excluded, forked or missing", () => {
+    const out = selectRepos([repo("a"), repo("f", { fork: true })], { limit: 5, featured: "f" });
+    expect(out.map((r) => r.name)).toEqual(["a"]);
+  });
+});
+
 describe("languageBreakdown", () => {
   it("returns sorted percentages and folds the tail into Other", () => {
     const out = languageBreakdown({ A: 10, B: 50, C: 20, D: 10, E: 5, F: 5 });
