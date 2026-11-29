@@ -53,7 +53,7 @@ function StatusBoard() {
         <span>today</span>
       </div>
       <p className="status__note">
-        Real synthetic checks of this site, hourly,{" "}
+        Real synthetic checks of this site, hourly and after every deploy,{" "}
         <a href={`${profile.links.github}/nareshagrawal.github.io/blob/main/.github/workflows/uptime.yml`} target="_blank" rel="noopener noreferrer">
           run from GitHub Actions
         </a>

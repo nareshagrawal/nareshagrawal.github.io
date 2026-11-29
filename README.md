@@ -10,7 +10,7 @@ It's a small site run like a production service:
 - **Static and pre-rendered.** React 19 + Vite. The page is rendered to HTML at build time, so it works without JavaScript and loads instantly.
 - **Locked down.** A strict Content-Security-Policy, no CDNs or third-party scripts, and only two runtime dependencies (`react`, `react-dom`).
 - **Shipped by CI.** Every change goes through a pull request with lint, tests, dependency audit and review. A deploy only counts once the live site serves the new build.
-- **Monitored.** An hourly synthetic check probes the live site, and the status panel on the page shows the results.
+- **Monitored.** A synthetic check probes the live site hourly and after every deploy, and the status panel on the page shows the results.
 - **Free to run.** Everything runs on GitHub Actions and GitHub Pages at no cost, with a guard that stops the monitor if the repo ever becomes private.
 
 ## Architecture
@@ -22,7 +22,8 @@ flowchart LR
   api["GitHub API<br/>stars and languages"] -. "build time" .-> ci
   ci -- "build artifact" --> pages["GitHub Pages<br/>nareshagrawal.com"]
   pages --> visitor["Visitor's browser"]
-  uptime["Uptime workflow<br/>hourly"] -- "probe" --> pages
+  uptime["Uptime workflow<br/>hourly + after each deploy"] -- "probe" --> pages
+  ci -. "on completion" .-> uptime
   uptime -- "uptime.json" --> data["uptime-data branch"]
   data -- "raw.githubusercontent.com" --> visitor
 ```
@@ -84,12 +85,12 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
-  participant S as GitHub scheduler
+  participant S as Scheduler / CI
   participant W as uptime.yml
   participant Site as nareshagrawal.com
   participant D as uptime-data branch
   participant B as Visitor's browser
-  S->>W: hourly at :23
+  S->>W: hourly at :23, or CI / Deploy finished on main
   W->>W: cost guard (is the repo public?)
   W->>D: read uptime.json
   W->>Site: GET / (up to 3 attempts)
@@ -106,7 +107,7 @@ sequenceDiagram
 - `uptime.json` keeps 90 days of daily totals: checks, successes and response time.
 - **Headline:** "All systems operational" unless the latest check failed in the last 2 hours. It's a static site, so if a visitor can read the page, it is being served.
 - **No invented data:** the bars and uptime % come only from real checks. Days without a check stay grey.
-- GitHub's scheduler is best-effort, so some hours may be skipped. That means fewer checks, never downtime.
+- **When it runs:** hourly, and after every `CI / Deploy` run on `main` (each merge plus the daily rebuild). GitHub's hourly scheduler is best-effort and often skips runs, but the daily rebuild runs reliably, so every day gets at least one real check. Skipped hours mean fewer checks, never downtime.
 - GitHub pauses scheduled workflows after 60 days without repository activity. If the bars stop updating, re-enable the workflow on the Actions tab.
 
 ## Security
@@ -121,7 +122,7 @@ sequenceDiagram
 
 ## Cost
 
-Free. GitHub Actions minutes are free on public repositories, and GitHub reports `billable: 0` for these workflows. Usage is about 24 uptime runs a day (around 15 seconds each), a few CI runs a day, one daily rebuild and the Dependabot runs.
+Free. GitHub Actions minutes are free on public repositories, and GitHub reports `billable: 0` for these workflows. Usage is about 24 to 30 uptime runs a day (around 15 seconds each), a few CI runs a day, one daily rebuild and the Dependabot runs.
 
 If the repository is ever made private, the uptime workflow's first step notices, **disables the workflow** and leaves a warning, so it never uses paid minutes.
 
@@ -130,7 +131,7 @@ If the repository is ever made private, the uptime workflow's first step notices
 ```text
 .github/
   workflows/deploy.yml      CI, deploy to Pages, post-deploy verification
-  workflows/uptime.yml      hourly synthetic check, writes the uptime-data branch
+  workflows/uptime.yml      synthetic check (hourly + after deploys), writes uptime-data
   dependabot.yml            weekly npm and monthly Actions updates
 scripts/
   fetch-github-data.mjs     build time: GitHub API to public/github.json

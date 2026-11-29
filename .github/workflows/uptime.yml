@@ -11,13 +11,15 @@ on:
     # 5-minute runs here, so denser schedules bought nothing. Gaps mean "fewer checks",
     # never downtime; the status panel only reports an outage from a recent failed probe.
     - cron: "23 * * * *"
-  workflow_dispatch:
-  push:
+  # Also probe after every CI / Deploy run on main: each merge, and the daily rebuild,
+  # which GitHub runs reliably. So every day gets real checks even when the hourly
+  # schedule is skipped. (This also covers changes to this workflow and the probe.)
+  # Safe: workflow_run executes this file from main, never code from a pull request.
+  workflow_run:
+    workflows: ["CI / Deploy"]
+    types: [completed]
     branches: [main]
-    paths:
-      - .github/workflows/uptime.yml
-      - scripts/uptime-probe.mjs
-      - src/lib/uptime.js
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -39,8 +41,8 @@ jobs:
       actions: write # cost guard below may disable this workflow
     steps:
       # Cost guard. Actions minutes are free for public repos (billable = 0, verified via the
-      # run timing API). At 24 runs/day, each rounded up to a full minute, a private repo
-      # would spend ~720 of the 2,000 min/month in GitHub Free, on top of CI. Scheduled runs
+      # run timing API). At ~24-30 runs/day, each rounded up to a full minute, a private repo
+      # would spend ~900 of the 2,000 min/month in GitHub Free, on top of CI. Scheduled runs
       # carry no event payload, so check visibility via the API; if private, disable this
       # workflow so at most one run's minute is ever spent.
       - name: Cost guard (public repos only)
