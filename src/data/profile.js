@@ -74,6 +74,21 @@ export const caseStudies = [
   },
 ];
 
+// Featured first card in "What I do": the software side of the job.
+export const toolsFocus = {
+  title: "Building tools in Go and Python",
+  summary:
+    "A lot of my SRE work is software. I write Go services and Python libraries with real test suites, and add a React front end when a dashboard is the right answer. The best tools are the ones on-call engineers trust without reading the source.",
+  built: [
+    { name: "Rollout-health API", detail: "Go on AWS Lambda; gates every deploy on the real health of the rollout" },
+    { name: "Shared CI/CD library", detail: "Python, heavily tested; powers a catalogue of reusable GitHub Actions for self-service GitOps" },
+    { name: "Release-validation framework", detail: "Go; automated checks that cut deployment verification time" },
+    { name: "LLM spend governance platform", detail: "Go and React; tracks AI token usage per user" },
+    { name: "Kubernetes debugging toolbox", detail: "Container image with strace, gdb, lsof and tcpdump for live troubleshooting via kubectl debug" },
+  ],
+  tools: ["Go", "Python", "pytest", "React", "AWS Lambda", "Docker"],
+};
+
 // "What I do": themes of the work, not a list of resume bullets.
 export const focusAreas = [
   {
@@ -158,4 +173,14 @@ export const github = {
   limit: 3,
   // Repos hidden from the Projects section (forks and archived repos are always hidden).
   exclude: ["nareshagrawal.github.io"],
+  // Shown as a large card above the grid, regardless of stars.
+  featured: {
+    repo: "Weather-Alert-API",
+    headline: "Event-driven weather alerts on Kubernetes",
+    summary:
+      "Users set watches on a zip code with rules like “temperature above 90°F”. Three Spring Boot microservices talk over Kafka: the backend publishes watches, a poller checks OpenWeatherMap for every watched zip code every 30 seconds, and a notifier evaluates each reading against the rules, suppressing duplicates and capping how often an alert can fire.",
+    flow: ["webapp-backend", "Kafka · watch", "poller", "OpenWeatherMap", "Kafka · weather", "notifier", "MySQL"],
+    platform:
+      "Runs on a kops-built Kubernetes cluster on AWS, deployed with Helm from a Jenkins pipeline, with Cluster Autoscaler and HPA, an NGINX ingress, Prometheus and Grafana for custom service metrics, and EFK for logs.",
+  },
 };

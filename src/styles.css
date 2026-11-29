@@ -1035,6 +1035,194 @@ ol {
   flex-grow: 1;
 }
 
+/* What I do: featured tools card */
+.focus__card--featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 2rem;
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.focus__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.focus__intro h3 {
+  font-size: 1.35rem;
+}
+
+.focus__intro p {
+  flex-grow: 0;
+}
+
+.focus__kicker {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+.focus__link {
+  font-weight: 600;
+  text-decoration: none;
+  margin-top: auto;
+}
+
+.focus__link:hover {
+  text-decoration: underline;
+}
+
+.focus__built {
+  padding: 1.25rem 1.4rem;
+  border-radius: calc(var(--radius) - 4px);
+  background: var(--hero-bg);
+  color: var(--hero-text);
+  font-size: 0.93rem;
+}
+
+.focus__built-title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--hero-ok);
+}
+
+.focus__built ul {
+  list-style: none;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.focus__built li {
+  display: grid;
+  gap: 0.1rem;
+  padding-left: 1.1rem;
+  position: relative;
+}
+
+.focus__built li::before {
+  content: "›";
+  position: absolute;
+  left: 0;
+  color: var(--hero-accent);
+  font-family: var(--font-mono);
+}
+
+.focus__built strong {
+  font-weight: 600;
+}
+
+.focus__built span {
+  color: var(--hero-muted);
+}
+
+@media (max-width: 860px) {
+  .focus__card--featured {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Open source: featured project */
+.featured {
+  margin-bottom: 1.5rem;
+  padding: 2rem;
+  display: grid;
+  gap: 0.9rem;
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.featured__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.featured__badge {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.featured__title {
+  font-family: var(--font-mono);
+  font-size: clamp(1.4rem, 3vw, 1.8rem);
+}
+
+.featured__title a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.featured__title a:hover {
+  color: var(--accent);
+}
+
+.featured__headline {
+  margin: -0.4rem 0 0;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.featured__summary,
+.featured__platform {
+  margin: 0;
+  color: var(--text-muted);
+  max-width: 60rem;
+}
+
+.flow {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+
+.flow__step {
+  display: inline-flex;
+  align-items: center;
+}
+
+.flow__step span {
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: var(--tag-bg);
+  border: 1px solid var(--border);
+}
+
+.flow__step--bus span {
+  color: var(--accent);
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.flow__step:not(:last-child)::after {
+  content: "→";
+  margin-left: 0.4rem;
+  color: var(--text-muted);
+}
+
+.featured__cta {
+  margin: 0.4rem 0 0;
+}
+
+@media (max-width: 640px) {
+  .featured {
+    padding: 1.4rem;
+  }
+}
+
 /* Contact */
 .contact {
   max-width: 44rem;
