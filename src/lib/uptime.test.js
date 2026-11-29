@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barLevel, formatAgo, formatPct, recordCheck, summarize } from "./uptime.js";
+import { STALE_AFTER_MS, barLevel, formatAgo, formatPct, recordCheck, statusHeadline, summarize } from "./uptime.js";
 
 describe("recordCheck", () => {
   it("aggregates checks per UTC day and tracks the last result", () => {
@@ -70,5 +70,22 @@ describe("formatting", () => {
     expect(formatAgo("2026-11-28T11:53:00Z", now)).toBe("7 min ago");
     expect(formatAgo("2026-11-28T09:00:00Z", now)).toBe("3 h ago");
     expect(formatAgo("bad", now)).toBe("");
+  });
+});
+
+describe("statusHeadline", () => {
+  const now = Date.parse("2026-11-28T12:00:00Z");
+  const at = (msAgo) => new Date(now - msAgo).toISOString();
+  it.each([
+    ["loading", null, "pending", "Checking status…"],
+    ["error", null, "pending", "Status data unavailable"],
+    ["ready", null, "pending", "Status data unavailable"],
+    ["ready", { ok: true, at: at(10 * 60e3) }, "ok", "All systems operational"],
+    ["ready", { ok: false, at: at(10 * 60e3) }, "bad", "Investigating an outage"],
+    ["ready", { ok: true, at: at(STALE_AFTER_MS + 1) }, "warn", "Monitoring data is stale"],
+    ["ready", { ok: false, at: at(STALE_AFTER_MS + 1) }, "warn", "Monitoring data is stale"],
+    ["ready", { ok: true, at: "garbage" }, "warn", "Monitoring data is stale"],
+  ])("%s %j -> %s", (status, last, tone, text) => {
+    expect(statusHeadline(status, last, now)).toEqual({ tone, text });
   });
 });
