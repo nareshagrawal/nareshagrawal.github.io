@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Synthetic check for nareshagrawal.com, run hourly by .github/workflows/uptime.yml.
+// Synthetic check for nareshagrawal.com, run by .github/workflows/uptime.yml (hourly, and
+// after every CI / Deploy run on main).
 // Usage: node scripts/uptime-probe.mjs <uptime.json>
 //
 // A check passes when the page returns 200 within the timeout AND the HTML contains the
