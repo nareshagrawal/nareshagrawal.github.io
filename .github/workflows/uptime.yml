@@ -101,6 +101,9 @@ jobs:
 
       - name: Alert on failure
         if: steps.guard.outputs.public == 'true' && steps.probe.outputs.ok != 'true'
+        env:
+          # Via env, never ${{ }} inside the script: the reason contains text from the network.
+          REASON: ${{ steps.probe.outputs.reason }}
         run: |
-          echo "::error title=nareshagrawal.com is DOWN::${{ steps.probe.outputs.reason }}"
+          echo "::error title=nareshagrawal.com is DOWN::${REASON:-probe did not report a result}"
           exit 1

@@ -8,7 +8,6 @@
   --border: #d1d9e0;
   --accent: #0969da;
   --accent-contrast: #ffffff;
-  --ok: #1a7f37;
   --tag-bg: #eef2f6;
   --shadow: 0 1px 2px rgb(31 35 40 / 6%), 0 8px 24px rgb(31 35 40 / 6%);
 
@@ -38,7 +37,6 @@
     --border: #2b333d;
     --accent: #4cc2ff;
     --accent-contrast: #0b1220;
-    --ok: #3fb950;
     --tag-bg: #1d2530;
     --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
     color-scheme: dark;
@@ -450,10 +448,6 @@ ol {
   animation: pulse 2.4s ease-out infinite;
 }
 
-.status__dot--warn {
-  background: #d29922;
-}
-
 .status__dot--bad {
   background: #f85149;
 }
@@ -485,7 +479,9 @@ ol {
 
 .status__bars {
   display: grid;
-  grid-template-columns: repeat(45, 1fr);
+  /* One equal column per bar, however many days the panel shows. */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 3px;
   margin: 1.25rem 0 0.4rem;
 }

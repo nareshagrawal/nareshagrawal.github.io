@@ -2,8 +2,6 @@
 // This is a portfolio, not the resume: themes and highlights here, full detail in the resume.
 // Inline **double asterisks** render as bold highlights. No HTML is ever injected.
 
-export const SITE_URL = "https://nareshagrawal.com";
-
 export const profile = {
   name: "Naresh Agrawal",
   firstName: "Naresh",

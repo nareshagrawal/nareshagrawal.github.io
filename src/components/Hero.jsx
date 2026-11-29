@@ -24,7 +24,7 @@ function StatusBoard() {
         <span className="status__title" role="status">
           {head.text}
         </span>
-        {summary.last && (
+        {summary.last && formatAgo(summary.last.at) && (
           <span className="status__checked">checked {formatAgo(summary.last.at)}</span>
         )}
       </div>
