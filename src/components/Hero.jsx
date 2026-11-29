@@ -2,11 +2,16 @@ import Icon from "./Icon.jsx";
 import { metrics, profile } from "../data/profile.js";
 import { useTypewriter } from "../hooks/useTypewriter.js";
 import { useUptime } from "../hooks/useUptime.js";
-import { formatAgo, formatPct, statusHeadline, summarize } from "../lib/uptime.js";
+import { formatAgo, formatDay, formatPct, statusHeadline, summarize } from "../lib/uptime.js";
 
 const WINDOW_DAYS = 45;
 const PLACEHOLDER_BARS = Array.from({ length: WINDOW_DAYS }, (_, i) => ({ date: `d${i}`, pct: null, checks: 0, level: "none" }));
 
+function barTitle(b) {
+  if (b.level === "pre") return `${b.date}: before monitoring started`;
+  if (b.pct === null) return `${b.date}: no checks ran`;
+  return `${b.date}: ${formatPct(b.pct)} of ${b.checks} checks`;
+}
 
 function StatusBoard() {
   const { status, data } = useUptime();
@@ -14,7 +19,7 @@ function StatusBoard() {
   const summary =
     status === "ready"
       ? summarize(data, { window: WINDOW_DAYS })
-      : { bars: PLACEHOLDER_BARS, uptimePct: null, avgMs: null, last: null };
+      : { bars: PLACEHOLDER_BARS, uptimePct: null, avgMs: null, last: null, since: null };
   const head = statusHeadline(status, summary.last);
 
   return (
@@ -34,12 +39,12 @@ function StatusBoard() {
           <span
             key={b.date}
             className={`status__bar status__bar--${b.level}`}
-            title={status !== "ready" ? undefined : b.pct === null ? `${b.date}: no data` : `${b.date}: ${formatPct(b.pct)} of ${b.checks} checks`}
+            title={status === "ready" ? barTitle(b) : undefined}
           />
         ))}
       </div>
       <div className="status__legend">
-        <span>{WINDOW_DAYS} days ago</span>
+        <span>{summary.since ? `since ${formatDay(summary.since)}` : `${WINDOW_DAYS} days ago`}</span>
         <span>
           {summary.uptimePct === null ? (
             status === "loading" ? "loading…" : "collecting data"

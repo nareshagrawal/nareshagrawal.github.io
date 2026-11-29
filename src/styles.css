@@ -430,9 +430,14 @@ ol {
 
 .status__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.25rem 0.6rem;
   font-weight: 600;
+}
+
+.status__title {
+  white-space: nowrap;
 }
 
 .status__dot {
@@ -454,6 +459,7 @@ ol {
 
 .status__checked {
   margin-left: auto;
+  white-space: nowrap;
   font-size: 0.78rem;
   font-weight: 400;
   color: var(--hero-muted);
@@ -494,6 +500,11 @@ ol {
 
 .status__bar--ok {
   background: var(--hero-ok);
+}
+
+/* Before monitoring started: barely there, so it doesn't read as "something was wrong". */
+.status__bar--pre {
+  background: rgb(255 255 255 / 4%);
 }
 
 .status__bar--warn {
@@ -1067,7 +1078,6 @@ ol {
 .focus__link {
   font-weight: 600;
   text-decoration: none;
-  margin-top: auto;
 }
 
 .focus__link:hover {

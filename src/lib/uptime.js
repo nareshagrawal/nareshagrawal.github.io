@@ -44,7 +44,11 @@ export function barLevel(pct) {
 
 /** Bars for the last `window` days (oldest first) plus window-wide uptime and latency. */
 export function summarize(data, { window = 45, now = new Date() } = {}) {
-  const byDate = new Map((Array.isArray(data?.days) ? data.days : []).map((d) => [d.date, d]));
+  const days = Array.isArray(data?.days) ? data.days : [];
+  const byDate = new Map(days.map((d) => [d.date, d]));
+  // First day with any check: days before it weren't monitored yet ("pre"), which is
+  // different from a monitored day where no check happened to run ("none").
+  const since = days.filter((d) => d.checks > 0).map((d) => d.date).sort()[0] ?? null;
   const bars = [];
   let checks = 0;
   let ok = 0;
@@ -59,7 +63,7 @@ export function summarize(data, { window = 45, now = new Date() } = {}) {
       const pct = (d.ok / d.checks) * 100;
       bars.push({ date, pct, checks: d.checks, level: barLevel(pct) });
     } else {
-      bars.push({ date, pct: null, checks: 0, level: "none" });
+      bars.push({ date, pct: null, checks: 0, level: since && date < since ? "pre" : "none" });
     }
   }
   return {
@@ -68,7 +72,14 @@ export function summarize(data, { window = 45, now = new Date() } = {}) {
     uptimePct: checks ? (ok / checks) * 100 : null,
     avgMs: ok ? Math.round(msTotal / ok) : null,
     last: data?.last ?? null,
+    // Only when monitoring started inside the window; otherwise the window is all history.
+    since: since && bars[0].date < since ? since : null,
   };
+}
+
+/** "2026-11-28" -> "Nov 28" (UTC, like the day buckets). */
+export function formatDay(date) {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
 /** "99.98%" style: two decimals, but never round a non-perfect score up to 100. */
