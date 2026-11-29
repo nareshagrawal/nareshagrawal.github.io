@@ -408,6 +408,23 @@ ol {
   color: var(--hero-bg);
 }
 
+/* Phones: three buttons don't fit on one row, so lay them out on purpose instead of
+   letting one wrap alone: the primary action full width, GitHub and LinkedIn as a pair. */
+@media (max-width: 480px) {
+  .hero__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero__actions .btn {
+    justify-content: center;
+  }
+
+  .hero__actions .btn--primary {
+    grid-column: 1 / -1;
+  }
+}
+
 .hero__location {
   display: flex;
   align-items: center;
