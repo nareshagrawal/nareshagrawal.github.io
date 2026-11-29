@@ -25,7 +25,7 @@ const LANGUAGE_COLORS = {
   C: "#555555",
 };
 
-export const languageColor = (name) => LANGUAGE_COLORS[name] ?? "#8b949e";
+const languageColor = (name) => LANGUAGE_COLORS[name] ?? "#8b949e";
 
 /**
  * Repos worth showing: own, not archived, not explicitly excluded. The `featured` repo
@@ -42,7 +42,7 @@ export function selectRepos(repos, { exclude = [], limit = 6, featured } = {}) {
     .sort(
       (a, b) =>
         (b.stargazers_count ?? 0) - (a.stargazers_count ?? 0) ||
-        Date.parse(b.pushed_at) - Date.parse(a.pushed_at),
+        (Date.parse(b.pushed_at) || 0) - (Date.parse(a.pushed_at) || 0),
     )
     .slice(0, limit);
   return [...pinned, ...rest];

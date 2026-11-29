@@ -26,6 +26,14 @@ describe("selectRepos", () => {
     );
     expect(out.map((r) => r.name)).toEqual(["popular", "recent", "old"]);
   });
+
+  it("sorts a repo with no push date last instead of scrambling the order", () => {
+    const out = selectRepos(
+      [repo("none", { pushed_at: null }), repo("newer", { pushed_at: "2024-01-01T00:00:00Z" }), repo("older")],
+      { limit: 3 },
+    );
+    expect(out.map((r) => r.name)).toEqual(["newer", "older", "none"]);
+  });
 });
 
 describe("selectRepos featured", () => {

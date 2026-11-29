@@ -11,10 +11,14 @@ const SECTIONS = [
   { id: "contact", label: "Contact" },
 ];
 
+// Also watch the sections without a nav link, so scrolling into them clears the highlight
+// instead of leaving the previous link lit.
+const OBSERVED = ["top", ...SECTIONS.map((s) => s.id), "projects"];
+
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const active = useActiveSection(SECTIONS.map((s) => s.id));
+  const active = useActiveSection(OBSERVED);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);

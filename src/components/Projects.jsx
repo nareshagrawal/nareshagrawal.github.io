@@ -24,7 +24,7 @@ function LanguageBar({ languages }) {
   );
 }
 
-export function ProjectCard({ project }) {
+function ProjectCard({ project }) {
   return (
     <article className="card project">
       <header className="project__header">

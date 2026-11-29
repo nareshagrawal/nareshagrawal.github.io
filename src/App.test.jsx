@@ -18,9 +18,9 @@ const snapshot = {
       languages: [{ name: "Java", pct: 100, color: "#b07219" }],
     },
     {
-      name: "Uber",
+      name: "multi-cloud-ride-booking",
       description: "Multi-cloud application",
-      url: "https://github.com/nareshagrawal/Uber",
+      url: "https://github.com/nareshagrawal/multi-cloud-ride-booking",
       homepage: null,
       stars: 6,
       forks: 2,
@@ -132,7 +132,7 @@ describe("App", () => {
     const fetchMock = mockFetch();
     render(<App />);
 
-    const card = (await screen.findByRole("link", { name: /^Uber/ })).closest("article");
+    const card = (await screen.findByRole("link", { name: /^multi-cloud-ride-booking/ })).closest("article");
     expect(within(card).getByLabelText("6 stars on GitHub")).toHaveTextContent("6");
     expect(within(card).getByText("JavaScript")).toBeInTheDocument();
     expect(within(card).getByRole("img", { name: "JavaScript 80%, HCL 20%" })).toBeInTheDocument();

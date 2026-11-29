@@ -51,5 +51,7 @@ await writeFile(file, JSON.stringify(data) + "\n");
 
 console.log(`${at} ${TARGET} ${result.ok ? "UP" : "DOWN"} status=${result.status} ${Math.round(result.ms)}ms ${result.reason}`);
 if (process.env.GITHUB_OUTPUT) {
-  await appendFile(process.env.GITHUB_OUTPUT, `ok=${result.ok}\nreason=${result.reason}\n`);
+  // One line, bounded: a newline in an error message would otherwise start a new output.
+  const reason = String(result.reason).replace(/\s+/g, " ").trim().slice(0, 200);
+  await appendFile(process.env.GITHUB_OUTPUT, `ok=${result.ok}\nreason=${reason}\n`);
 }
