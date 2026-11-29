@@ -59,6 +59,8 @@ jobs:
           test "$(cat dist/CNAME)" = "$CNAME"
           test -f dist/.nojekyll
           grep -q 'Content-Security-Policy' dist/index.html
+          grep -q '<div id="root"><' dist/index.html   # pre-rendered, not an empty shell
+          grep -q 'raw.githubusercontent.com' dist/index.html   # CSP allows live uptime data
           if [ "$GITHUB_DATA_STRICT" = "1" ]; then test -s dist/github.json; fi
         env:
           GITHUB_DATA_STRICT: ${{ github.event_name != 'pull_request' && '1' || '0' }}

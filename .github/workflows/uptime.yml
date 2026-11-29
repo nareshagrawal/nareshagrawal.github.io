@@ -1,0 +1,78 @@
+name: Uptime check
+
+# Synthetic monitoring for nareshagrawal.com. Every run probes the live site and
+# appends the result to uptime.json on the orphan `uptime-data` branch, which the
+# hero status panel reads. A failed probe fails the run, so GitHub's workflow-failure
+# email doubles as the alert.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *" # GitHub may delay scheduled runs under load; gaps show as fewer checks, not downtime.
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/uptime.yml
+      - scripts/uptime-probe.mjs
+      - src/lib/uptime.js
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+env:
+  DATA_BRANCH: uptime-data
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # push to the uptime-data branch only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            src/lib
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Load previous history
+        run: |
+          if git fetch -q --depth=1 origin "$DATA_BRANCH" 2>/dev/null; then
+            git show "FETCH_HEAD:uptime.json" > uptime.json
+          else
+            echo "No $DATA_BRANCH branch yet; starting a new history."
+          fi
+
+      - name: Probe nareshagrawal.com
+        id: probe
+        run: node scripts/uptime-probe.mjs uptime.json
+
+      - name: Publish history
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # One squashed commit, force-pushed: the branch is a data store, not a history log.
+          mkdir publish && cp uptime.json publish/ && cd publish
+          git init -q -b "$DATA_BRANCH"
+          git add uptime.json
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "uptime: $(date -u +%Y-%m-%dT%H:%MZ)"
+          auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" \
+              push -q --force "https://github.com/${GITHUB_REPOSITORY}.git" "HEAD:$DATA_BRANCH"
+
+      - name: Alert on failure
+        if: steps.probe.outputs.ok != 'true'
+        run: |
+          echo "::error title=nareshagrawal.com is DOWN::${{ steps.probe.outputs.reason }}"
+          exit 1

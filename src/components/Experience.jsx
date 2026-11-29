@@ -4,7 +4,7 @@ import { experience, profile } from "../data/profile.js";
 
 export default function Experience() {
   return (
-    <Section id="experience" eyebrow="Experience" title="Where I've been on call">
+    <Section id="experience" eyebrow="Experience" title="Where I've been on call" className="section--alt">
       <ol className="journey">
         {experience.map((job) => (
           <li key={job.company} className="journey__item">

@@ -1,7 +1,6 @@
 import Section from "./Section.jsx";
 import Icon from "./Icon.jsx";
 import { github, profile } from "../data/profile.js";
-import { formatUpdated } from "../lib/github.js";
 import { useGitHubProjects } from "../hooks/useGitHubProjects.js";
 
 function LanguageBar({ languages }) {
@@ -54,14 +53,6 @@ export function ProjectCard({ project }) {
         </ul>
       )}
       <LanguageBar languages={project.languages} />
-      <footer className="project__footer muted small">
-        <span>{formatUpdated(project.pushedAt)}</span>
-        {project.forks > 0 && (
-          <span>
-            <Icon name="fork" size={13} /> {project.forks}
-          </span>
-        )}
-      </footer>
     </article>
   );
 }
@@ -81,7 +72,11 @@ export default function Projects() {
   const { status, projects } = useGitHubProjects();
 
   return (
-    <Section id="projects" eyebrow="Projects" title="Selected work on GitHub" className="section--alt">
+    <Section id="projects" eyebrow="Open source" title="Earlier work on GitHub">
+      <p className="section__intro">
+        Projects from grad school and early in my career, kept public. Most of my recent work lives in
+        private company repositories.
+      </p>
       <div className="projects" aria-busy={status === "loading"}>
         {status === "loading" &&
           Array.from({ length: github.limit }, (_, i) => <SkeletonCard key={i} />)}
@@ -98,7 +93,7 @@ export default function Projects() {
       )}
       <p className="projects__more">
         <a className="btn btn--outline" href={profile.links.github} target="_blank" rel="noopener noreferrer">
-          <Icon name="github" /> All repositories
+          <Icon name="github" /> More on GitHub
         </a>
       </p>
     </Section>

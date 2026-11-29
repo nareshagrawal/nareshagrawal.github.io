@@ -6,8 +6,8 @@ import { useActiveSection } from "../hooks/useActiveSection.js";
 const SECTIONS = [
   { id: "about", label: "About" },
   { id: "focus", label: "What I do" },
+  { id: "work", label: "Work" },
   { id: "experience", label: "Experience" },
-  { id: "projects", label: "Projects" },
   { id: "contact", label: "Contact" },
 ];
 
