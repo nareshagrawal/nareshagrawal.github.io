@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STALE_AFTER_MS, barLevel, formatAgo, formatPct, recordCheck, statusHeadline, summarize } from "./uptime.js";
+import { RECENT_FAILURE_MS, barLevel, formatAgo, formatPct, recordCheck, statusHeadline, summarize } from "./uptime.js";
 
 describe("recordCheck", () => {
   it("aggregates checks per UTC day and tracks the last result", () => {
@@ -78,13 +78,16 @@ describe("statusHeadline", () => {
   const at = (msAgo) => new Date(now - msAgo).toISOString();
   it.each([
     ["loading", null, "pending", "Checking status…"],
-    ["error", null, "pending", "Status data unavailable"],
-    ["ready", null, "pending", "Status data unavailable"],
+    // The page loaded, so the site is serving even if the history can't be fetched.
+    ["error", null, "ok", "All systems operational"],
+    ["ready", null, "ok", "All systems operational"],
     ["ready", { ok: true, at: at(10 * 60e3) }, "ok", "All systems operational"],
+    ["ready", { ok: true, at: at(3 * 864e5) }, "ok", "All systems operational"],
     ["ready", { ok: false, at: at(10 * 60e3) }, "bad", "Investigating an outage"],
-    ["ready", { ok: true, at: at(STALE_AFTER_MS + 1) }, "warn", "Monitoring data is stale"],
-    ["ready", { ok: false, at: at(STALE_AFTER_MS + 1) }, "warn", "Monitoring data is stale"],
-    ["ready", { ok: true, at: "garbage" }, "warn", "Monitoring data is stale"],
+    ["ready", { ok: false, at: at(RECENT_FAILURE_MS) }, "bad", "Investigating an outage"],
+    // An old failure is superseded by the visitor's own successful page load.
+    ["ready", { ok: false, at: at(RECENT_FAILURE_MS + 1) }, "ok", "All systems operational"],
+    ["ready", { ok: false, at: "garbage" }, "ok", "All systems operational"],
   ])("%s %j -> %s", (status, last, tone, text) => {
     expect(statusHeadline(status, last, now)).toEqual({ tone, text });
   });

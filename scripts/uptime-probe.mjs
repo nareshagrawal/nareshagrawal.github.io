@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Synthetic check for nareshagrawal.com, run every 15 minutes by .github/workflows/uptime.yml.
+// Synthetic check for nareshagrawal.com, run hourly by .github/workflows/uptime.yml.
 // Usage: node scripts/uptime-probe.mjs <uptime.json>
 //
 // A check passes when the page returns 200 within the timeout AND the HTML contains the

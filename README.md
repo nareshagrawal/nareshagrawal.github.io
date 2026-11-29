@@ -28,9 +28,9 @@ npm run preview    # serve dist/ locally
 
 ## Live status panel (synthetic monitoring)
 
-The status bars in the hero show real uptime. [`.github/workflows/uptime.yml`](.github/workflows/uptime.yml) probes https://nareshagrawal.com every 5 minutes with [`scripts/uptime-probe.mjs`](scripts/uptime-probe.mjs). A probe passes on HTTP 200 with the expected content, and gets 3 attempts to ride out runner network blips. Each result goes into `uptime.json` on the orphan `uptime-data` branch as a single squashed commit (90 days of daily aggregates). The page reads that file from `raw.githubusercontent.com`. A failed probe fails the run, and GitHub emails you about the failed workflow, so the check also works as an alert.
+The status bars in the hero show real uptime. [`.github/workflows/uptime.yml`](.github/workflows/uptime.yml) probes https://nareshagrawal.com hourly with [`scripts/uptime-probe.mjs`](scripts/uptime-probe.mjs). A probe passes on HTTP 200 with the expected content, and gets 3 attempts to ride out runner network blips. Each result goes into `uptime.json` on the orphan `uptime-data` branch as a single squashed commit (90 days of daily aggregates). The page reads that file from `raw.githubusercontent.com`. A failed probe fails the run, and GitHub emails you about the failed workflow, so the check also works as an alert.
 
-GitHub's scheduler is best-effort and can delay or drop runs under load, so the workflow is scheduled at the 5-minute minimum and gaps only mean fewer checks per day. If the newest check is more than 2 hours old, the panel shows "Monitoring data is stale" rather than "All systems operational".
+GitHub's scheduler is best-effort and can delay or drop runs, so gaps only mean fewer checks per day, never downtime. The headline is deliberately simple: it is a static site, so if a visitor can read the page it is being served, and the panel says "All systems operational" unless the latest probe failed in the last 2 hours. The bars and the uptime percentage come only from real probe results; days without checks stay grey, and nothing is filled in.
 
 Note: GitHub pauses scheduled workflows in repos with no activity for 60 days. If the bars stop updating, re-enable the workflow from the Actions tab.
 

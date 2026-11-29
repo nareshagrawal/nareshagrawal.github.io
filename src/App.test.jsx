@@ -121,7 +121,11 @@ describe("App", () => {
   it("degrades gracefully when uptime data is unavailable", async () => {
     mockFetch({ status: () => json({}, false) });
     render(<App />);
-    expect(await screen.findByText("Status data unavailable")).toBeInTheDocument();
+    expect(await screen.findByText("All systems operational")).toBeInTheDocument();
+    const panel = screen.getByRole("complementary", { name: /live status/i });
+    // No invented numbers: without history there is no uptime figure.
+    expect(within(panel).queryByText(/uptime$/)).not.toBeInTheDocument();
+    expect(within(panel).getByText("collecting data")).toBeInTheDocument();
   });
 
   it("renders stars and language breakdown from the build-time snapshot", async () => {
