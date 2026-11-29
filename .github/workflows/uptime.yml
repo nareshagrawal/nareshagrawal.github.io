@@ -7,7 +7,9 @@ name: Uptime check
 
 on:
   schedule:
-    - cron: "*/15 * * * *" # GitHub may delay scheduled runs under load; gaps show as fewer checks, not downtime.
+    # Off-peak minutes: GitHub delays or drops scheduled runs at busy times, especially
+    # the top of the hour. Gaps show as fewer checks per day, never as downtime.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
