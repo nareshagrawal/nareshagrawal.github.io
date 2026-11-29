@@ -1,59 +1,43 @@
 {
-  "name": "developers-portfolio",
-  "description": "A personal static website/portfolio template hosted with GitHub Pages, built to showcase my recent projects.",
-  "homepage": "http://nareshagrawal.github.io/",
-  "version": "2.0.0",
+  "name": "nareshagrawal-portfolio",
+  "description": "Personal portfolio of Naresh Agrawal, Senior Site Reliability Engineer. Served from GitHub Pages at nareshagrawal.com.",
+  "homepage": "https://nareshagrawal.com/",
+  "version": "3.0.0",
   "private": true,
+  "type": "module",
   "author": {
     "name": "Naresh Agrawal",
-    "email": "nareshagrawal316@gmail.com",
     "url": "https://github.com/nareshagrawal"
   },
-  "dependencies": {
-    "axios": "^1.8.1",
-    "bootstrap": "^5.3.3",
-    "gh-pages": "^6.3.0",
-    "jquery": "^3.5.1",
-    "prop-types": "^15.7.2",
-    "react": "^16.14.0",
-    "react-bootstrap": "^1.4.0",
-    "react-dom": "^16.14.0",
-    "react-loading-skeleton": "^2.1.1",
-    "react-router": "^5.2.0",
-    "react-router-dom": "^5.2.0",
-    "react-scripts": "^5.0.1",
-    "react-typist": "^2.0.5",
-    "sass": "^1.85.1",
-    "sass-loader": "^16.0.5",
-    "typescript": "^3.9.7"
+  "engines": {
+    "node": ">=22"
   },
   "scripts": {
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d build",
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject",
-    "custom-deploy": "node pages.js"
+    "dev": "vite",
+    "fetch:github": "node scripts/fetch-github-data.mjs",
+    "build": "npm run fetch:github && vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "check": "npm run lint && npm test && npm run build",
+    "deploy": "npm run check && gh-pages --dist dist --dotfiles --nojekyll --cname nareshagrawal.com --message \"Deploy $(git rev-parse --short HEAD)\""
   },
-  "eslintConfig": {
-    "extends": "react-app"
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
-  },
-  "overrides": {
-    "nth-check": ">=2.1.1",
-    "postcss": ">=8.4.31",
-    "serialize-javascript": ">=6.0.2"
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "gh-pages": "^6.3.0",
+    "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,82 +1,40 @@
-# Portfolio 
+# nareshagrawal.com
 
-## Objective
-Creating Portfolio
+Personal site of Naresh Agrawal, Senior Site Reliability Engineer. Live at **https://nareshagrawal.com**.
 
-### Maintainer 
-<table>
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>NUID</th>
-      </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Naresh Agrawal</td>
-            <td>001054600</td>
-        </tr>
-    </tbody>
-</table>
+A static React 19 + Vite site served by GitHub Pages from the `gh-pages` branch. It has two runtime dependencies (`react`, `react-dom`), uses no CDN, and ships with a strict Content-Security-Policy.
 
-## Technology Stack
-* React
-* GitHub API
-* GitHub pages
+## Editing content
 
-## Prerequisites
-* React
-* npm
+All copy lives in [`src/data/profile.js`](src/data/profile.js): summary, experience, skills, education and the GitHub project filter. Wrap text in `**double asterisks**` to highlight it in bold. Text is rendered as text, never as HTML.
 
-## Setup And Deployment
+## Local development
 
-1. Clone the repository
+```bash
+nvm use            # or any Node >= 22 (see .nvmrc)
+npm ci
+npm run dev        # http://localhost:5173
+npm run check      # lint + tests + production build
+npm run preview    # serve dist/ locally
+```
 
-   ```bash
-     https://github.com/nareshagrawal/nareshagrawal.github.io.git
-   ```
+## How the Projects section gets its data
 
-2. Open in editor and edit [src/editable-stuff/config.js](./src/editable-stuff/config.js) file.
+`npm run build` runs [`scripts/fetch-github-data.mjs`](scripts/fetch-github-data.mjs) first. The script calls the GitHub API once at build time (authenticated with `GITHUB_TOKEN` in CI) and writes `public/github.json` with stars and per-language byte breakdowns. The browser loads this same-origin file, so visitors never hit GitHub's 60 requests/hour anonymous rate limit. If the file is missing, the page falls back to a single live API call. If that also fails, it shows a friendly message.
 
-3. Add your resume as <resume.pdf> in place of [src/editable-stuff/resume.pdf](./src/editable-stuff/)
+## CI/CD
 
-4. Edit [title](./public/index.html#L34) and meta [description](./public/index.html#L13) in [public/index.html](./public/index.html).
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
-5. Change URL in [package.json](./package.json) file:
+| Trigger | What happens |
+| --- | --- |
+| Pull request | `npm ci`, `npm audit`, lint, tests, build, dependency review |
+| Push to `main` | Same checks, then publish `dist/` to `gh-pages` and verify the live site serves the new build |
+| Daily (06:17 UTC) | Rebuild and redeploy only if GitHub data changed (fresh star counts) |
+| Manual | `workflow_dispatch` from the Actions tab |
 
-   ```json
-    "homepage": "https://<github-username>.github.io/"
-   ```
+Every action is pinned to a commit SHA, and Dependabot keeps npm packages and actions current. The `CNAME` lives in `public/`, so the custom domain survives every deploy.
 
-6. After editing run the following bash commands to run website locally:
+**Rollback:** revert the commit on `main` and push, or reset `gh-pages` to an earlier deploy commit. Each deploy is a separate commit on that branch.
 
-   ```bash
-   $ npm install
-   $ npm start
-   ```
-
-7. To deploy website:
-    - Create repository of name <i>\<github-username>.github.io</i>
-    - Copy source code to \<github-username>.github.io repository
-
-   ```bash
-    $ npm run build
-    $ npm run deploy
-   ```
-
-   Or for deployment at \<github-username>.github.io, refer [pages.js](./pages.js)
-
-8. Congrats your site is up and running. To see it live, visit:
-
-   ```https
-     https://<github-username>.github.io/home
-   ```
-
-9. To change the thumbnail image:
-
-    - Navigate to the "public" folder.  
-    - There you will see "social-image.png".  
-    - Delete it.   
-    - Take a screenshot of your version and rename it "social-image.png" and place it there.  
-    
-   Next time if you make changes, repeat from step 6.
+**Manual deploy (fallback):** `npm run deploy` runs all checks and publishes `dist/` to `gh-pages` with the [`gh-pages`](https://www.npmjs.com/package/gh-pages) CLI.
