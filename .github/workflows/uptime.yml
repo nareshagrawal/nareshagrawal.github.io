@@ -7,11 +7,10 @@ name: Uptime check
 
 on:
   schedule:
-    # Every 5 minutes (GitHub's minimum), offset from the top of the hour. GitHub's
-    # scheduler is best-effort: runs can be delayed or dropped under load, so we schedule
-    # densely and treat gaps as "fewer checks", never as downtime. The status panel
-    # flags data older than 2 hours as stale instead of claiming everything is fine.
-    - cron: "4-59/5 * * * *"
+    # Hourly, off the top of the hour. GitHub's scheduler is best-effort and dropped most
+    # 5-minute runs here, so denser schedules bought nothing. Gaps mean "fewer checks",
+    # never downtime; the status panel only reports an outage from a recent failed probe.
+    - cron: "23 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -40,8 +39,8 @@ jobs:
       actions: write # cost guard below may disable this workflow
     steps:
       # Cost guard. Actions minutes are free for public repos (billable = 0, verified via the
-      # run timing API). At ~288 runs/day, each rounded up to a full minute, a private repo
-      # would burn ~8,600 min/month, over the 2,000 included in GitHub Free. Scheduled runs
+      # run timing API). At 24 runs/day, each rounded up to a full minute, a private repo
+      # would spend ~720 of the 2,000 min/month in GitHub Free, on top of CI. Scheduled runs
       # carry no event payload, so check visibility via the API; if private, disable this
       # workflow so at most one run's minute is ever spent.
       - name: Cost guard (public repos only)

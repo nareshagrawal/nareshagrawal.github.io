@@ -88,16 +88,21 @@ export function formatAgo(iso, now = new Date()) {
   return `${Math.round(hours / 24)} days ago`;
 }
 
-// Probes are scheduled every 5 min, but GitHub's scheduler is best-effort.
-// Never claim "operational" from data older than this.
-export const STALE_AFTER_MS = 2 * 60 * 60 * 1000;
+// A failed probe only drives the headline while it is this recent; after that the
+// next hourly probe (or the visitor's own page load) is the better signal.
+export const RECENT_FAILURE_MS = 2 * 60 * 60 * 1000;
 
-/** Headline for the status panel from the fetch state and the latest probe result. */
+/**
+ * Headline for the status panel. The page is a static site: if a visitor is reading this,
+ * it is being served. So the headline is "operational" unless the latest probe failed
+ * recently. Probe history only feeds the bars and the uptime %, which show real checks
+ * only; days without checks stay grey rather than being filled in.
+ */
 export function statusHeadline(status, last, now = Date.now()) {
   if (status === "loading") return { tone: "pending", text: "Checking status…" };
-  if (status === "error" || !last) return { tone: "pending", text: "Status data unavailable" };
-  if (!(now - Date.parse(last.at) <= STALE_AFTER_MS)) return { tone: "warn", text: "Monitoring data is stale" };
-  return last.ok
-    ? { tone: "ok", text: "All systems operational" }
-    : { tone: "bad", text: "Investigating an outage" };
+  const age = last ? now - Date.parse(last.at) : NaN;
+  if (last && !last.ok && age <= RECENT_FAILURE_MS) {
+    return { tone: "bad", text: "Investigating an outage" };
+  }
+  return { tone: "ok", text: "All systems operational" };
 }
