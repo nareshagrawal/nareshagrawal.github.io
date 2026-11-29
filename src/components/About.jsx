@@ -28,10 +28,7 @@ export default function About() {
               <li key={e.degree}>
                 <div>
                   <strong>{e.degree}</strong>
-                  <span className="muted">
-                    {" "}
-                    · {e.school}, {e.location}
-                  </span>
+                  <span className="muted"> · {e.school}</span>
                 </div>
                 <span className="mono muted">{e.year}</span>
               </li>

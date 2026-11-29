@@ -30,7 +30,7 @@ describe("App", () => {
     render(<App />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Naresh Agrawal" })).toBeInTheDocument();
-    for (const id of ["about", "experience", "projects", "skills", "contact"]) {
+    for (const id of ["about", "focus", "experience", "projects", "contact"]) {
       expect(document.getElementById(id)).not.toBeNull();
     }
     for (const job of experience) {
@@ -38,6 +38,8 @@ describe("App", () => {
     }
     // Content that must never come back.
     expect(document.body.textContent).not.toMatch(/facebook|instagram|looking for full-time/i);
+    // Portfolio, not resume: role-level accomplishment detail stays in the resume.
+    expect(document.body.textContent).not.toMatch(/14K\+ LOC|2,000\+ vulnerabilities|97 tests/);
   });
 
   it("renders stars and language breakdown from the build-time snapshot", async () => {

@@ -585,123 +585,126 @@ ol {
   }
 }
 
-/* Experience timeline */
-.timeline {
+/* Experience: career at a glance */
+.journey {
   list-style: none;
-}
-
-.timeline__item {
-  display: grid;
-  grid-template-columns: 230px 1fr;
-  gap: 2rem;
-  padding: 2.25rem 0;
-  border-top: 1px solid var(--border);
-}
-
-.timeline__item:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.timeline__company h3 {
-  font-size: 1.2rem;
-}
-
-.timeline__company h3 a {
-  color: var(--text);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.timeline__company h3 a .icon {
-  opacity: 0.45;
-}
-
-.timeline__company h3 a:hover {
-  color: var(--accent);
-}
-
-.timeline__company p {
-  margin: 0.25rem 0 0;
-  font-size: 0.92rem;
-}
-
-.timeline__roles {
-  display: grid;
-  gap: 1.75rem;
-}
-
-.role {
   position: relative;
-  padding-left: 1.5rem;
+  max-width: 52rem;
+}
+
+.journey__item {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 1.5rem;
+  position: relative;
+  padding-bottom: 2.25rem;
+}
+
+.journey__item:last-child {
+  padding-bottom: 0;
+}
+
+.journey__period {
+  padding-top: 0.2rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.journey__body {
+  position: relative;
+  padding-left: 1.75rem;
   border-left: 2px solid var(--border);
 }
 
-.role::before {
+.journey__item:last-child .journey__body {
+  border-left-color: transparent;
+}
+
+.journey__body::before {
   content: "";
   position: absolute;
-  left: -7px;
-  top: 0.35rem;
-  width: 12px;
-  height: 12px;
+  left: -8px;
+  top: 0.3rem;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--bg);
-  border: 2px solid var(--accent);
+  border: 3px solid var(--accent);
 }
 
-.role__header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.25rem 1rem;
-  margin-bottom: 0.75rem;
-}
-
-.role__header h4 {
-  font-size: 1.08rem;
-}
-
-.role__period {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.role__highlights {
-  list-style: none;
-  display: grid;
-  gap: 0.55rem;
-}
-
-.role__highlights li {
-  position: relative;
-  padding-left: 1.1rem;
-  color: var(--text-muted);
-}
-
-.role__highlights li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.7em;
-  width: 6px;
-  height: 6px;
-  border-radius: 1px;
+.journey__item:first-child .journey__body::before {
   background: var(--accent);
-  opacity: 0.7;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
-.role__highlights strong {
+.journey__body h3 {
+  font-size: 1.2rem;
+}
+
+.journey__body h3 a {
   color: var(--text);
-  font-weight: 600;
+  text-decoration: none;
 }
 
-@media (max-width: 760px) {
-  .timeline__item {
+.journey__body h3 a:hover {
+  color: var(--accent);
+}
+
+.journey__roles {
+  margin: 0.25rem 0 0.5rem;
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+
+.journey__summary {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.journey__more {
+  margin: 2.5rem 0 0;
+}
+
+.journey__more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.journey__more a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .journey__item {
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 0.25rem;
+    padding-left: 1.75rem;
+    border-left: 2px solid var(--border);
+  }
+
+  .journey__item:last-child {
+    border-left-color: transparent;
+  }
+
+  .journey__period {
+    text-align: left;
+    padding-top: 0;
+  }
+
+  .journey__body {
+    padding-left: 0;
+    border-left: 0;
+    position: static;
+  }
+
+  .journey__body::before {
+    left: -8px;
+    top: 0.25rem;
   }
 }
 
@@ -884,19 +887,27 @@ ol {
   border-color: transparent;
 }
 
-/* Skills */
-.skills {
+/* What I do */
+.focus {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-  gap: 2rem 2.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 1.25rem;
 }
 
-.skills__group h3 {
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+.focus__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.focus__card h3 {
+  font-size: 1.12rem;
+}
+
+.focus__card p {
+  margin: 0;
   color: var(--text-muted);
-  margin-bottom: 0.85rem;
+  flex-grow: 1;
 }
 
 /* Contact */

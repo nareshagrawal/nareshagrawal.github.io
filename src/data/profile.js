@@ -1,4 +1,5 @@
 // Single source of truth for the site's content.
+// This is a portfolio, not the resume: themes and highlights here, full detail in the resume.
 // Inline **double asterisks** render as bold highlights. No HTML is ever injected.
 
 export const SITE_URL = "https://nareshagrawal.com";
@@ -17,9 +18,8 @@ export const profile = {
   tagline:
     "I build and run the platforms that keep large-scale distributed systems fast, safe to change, and boring in production.",
   about: [
-    "I'm a Senior Site Reliability Engineer with **5+ years** building and operating large-scale distributed systems at BlackRock, Juniper Networks/HPE, and now IonQ.",
-    "Most of my work sits where software engineering meets operations: I write production **Go and Python**, build multi-account AWS/GCP platforms as code with **Terraform and Terragrunt**, and have operated **60+ Kubernetes clusters**. I care about SLOs and error budgets, calm incident command, disaster recovery that has actually been drilled, and observability that helps engineers rather than paging them.",
-    "I hold an M.S. in Information Systems from Northeastern University, Boston.",
+    "I like the unglamorous work that makes production **boring**: clear SLOs, calm incidents, infrastructure you can rebuild instead of repair, and pipelines engineers actually trust.",
+    "I've spent the last several years doing that at BlackRock, Juniper Networks/HPE and now IonQ, across AWS, GCP and a lot of Kubernetes. When the right fix is software I write it in **Go or Python**; when it's infrastructure, it goes in **Terraform**. Either way, it should still make sense to whoever is on call at 3 a.m.",
   ],
 };
 
@@ -31,115 +31,82 @@ export const metrics = [
   { label: "DR failover, validated by drills", value: "<15 min RTO" },
 ];
 
+// "What I do": themes of the work, not a list of resume bullets.
+export const focusAreas = [
+  {
+    title: "Platforms as code",
+    summary:
+      "Multi-account AWS and GCP foundations built end to end in Terraform and Terragrunt, designed so an environment, or a whole region, can be recreated rather than repaired.",
+    tools: ["Terraform", "Terragrunt", "AWS", "GCP", "Packer", "Ansible"],
+  },
+  {
+    title: "Kubernetes at scale",
+    summary:
+      "Running fleets of EKS and GKE clusters: zero-downtime upgrades, right-sized autoscaling, policy guardrails, and the tooling to debug a misbehaving node down to the syscall.",
+    tools: ["Kubernetes", "Karpenter", "Helm", "Argo CD", "Flux CD", "Kyverno"],
+  },
+  {
+    title: "Reliability engineering",
+    summary:
+      "SLOs and error budgets that drive real decisions, incident command on follow-the-sun rotations, blameless postmortems, drilled disaster recovery, and chaos experiments that find failure modes first.",
+    tools: ["SLOs", "Incident response", "Disaster recovery", "AWS FIS", "Capacity planning"],
+  },
+  {
+    title: "Safe, self-service delivery",
+    summary:
+      "Reusable CI/CD and GitOps workflows with production-readiness gates and rollout health checks, so teams ship often without paging anyone.",
+    tools: ["GitHub Actions", "Jenkins", "OPA/Rego", "Go", "Python"],
+  },
+  {
+    title: "Observability",
+    summary:
+      "Telemetry that answers questions instead of making noise: OpenTelemetry instrumentation, focused dashboards, and burn-rate alerts that page only when users are affected.",
+    tools: ["OpenTelemetry", "Datadog", "Prometheus", "Grafana", "CloudWatch"],
+  },
+  {
+    title: "AI for operations",
+    summary:
+      "Putting LLMs to work for on-call engineers, such as alert triage that recalls how similar incidents were fixed, while keeping AI usage and spend governed.",
+    tools: ["Amazon Bedrock", "RAG", "LiteLLM", "Langfuse"],
+  },
+];
+
+// Career at a glance. Detailed accomplishments live in the resume.
 export const experience = [
   {
     company: "IonQ",
-    location: "Santa Clara, CA",
     url: "https://ionq.com",
-    roles: [
-      {
-        title: "Senior Site Reliability Engineer",
-        period: "Nov 2026 – Present",
-        highlights: [
-          "Took **dev, stage, and prod live in 4 weeks**: built a multi-account AWS platform from scratch in Terraform/Terragrunt (EKS, Karpenter, Aurora, MSK, Lambda, Bedrock) and moved **20+ microservices** off legacy clusters.",
-          "Developed a **Python CI/CD library (14K+ LOC, 500 tests)** powering **28 reusable GitHub Actions** for self-service GitOps.",
-          "Authored a production-readiness standard of **15+ OPA/Rego PR gates** (PDBs, HPA, non-root) that **all 20+ services** pass.",
-          "Designed region-agnostic IaC where **one variable rebuilds the full EKS stack in the DR region**, verified by a test rebuild.",
-          "Wrote a **Go Lambda rollout-health API (97 tests)** that gates every deploy; fixed false verdicts caused by crash-looping pods.",
-          "Built an EKS debugging toolbox image (strace, gdb, lsof, tcpdump) for live **Linux troubleshooting** via kubectl debug.",
-        ],
-      },
-    ],
+    roles: ["Senior Site Reliability Engineer"],
+    period: "2026 – Present",
+    summary: "Building the cloud platform and delivery tooling behind IonQ's quantum computing services.",
   },
   {
     company: "HPE (formerly Juniper Networks)",
-    location: "Sunnyvale, CA",
     url: "https://www.hpe.com",
-    roles: [
-      {
-        title: "Site Reliability Engineer III",
-        period: "Jul 2025 – Oct 2026",
-        highlights: [
-          "**Cut MTTR 40%** with an AI triage service on Amazon Bedrock for Datadog alerts; RAG over past incidents suggests fixes in Jira.",
-          "Led major outages as **incident commander** in a 24x7 follow-the-sun on-call (US/EU/India) across **60+ clusters**; mentored 2 SREs.",
-          "Defined SLOs and error budgets for **30+ services**, sustaining **99.9% availability** with Datadog burn-rate alerting.",
-          "Designed warm-standby multi-region AWS DR with one-flag failover; drills validated **<15 min RTO / <5 min RPO**.",
-          "Developed a Go/React AI governance platform tracking per-user LLM token spend, **cutting AI spend 30%**.",
-          "Introduced chaos engineering: **20+ AWS FIS experiments** found and fixed **10+ latent failure modes**.",
-          "Re-architected Apache Storm on Auto Scaling groups for **zero-downtime** node replacement (previously a ~30 min outage).",
-        ],
-      },
-      {
-        title: "Site Reliability Engineer II",
-        period: "May 2023 – Jun 2025",
-        highlights: [
-          "Automated migrations across **60+ EKS/GKE clusters** (Go/React, Python health checks), **lifting CI/CD failure detection 30%**.",
-          "Led CVE remediation across 10 AWS accounts, patching **2,000+ vulnerabilities**; cut patch MTTR from months to **2 weeks**.",
-          "Load-tested services with JMeter, **improving latency 25%**; **cut compute cost 20%** with spot instances and autoscaling.",
-          "Refactored shared Terraform modules, **cutting provisioning time 40%** and enabling reuse across **4 business units**.",
-          "Rolled out OpenTelemetry and Datadog agents for logs, metrics, and alerts, **cutting alert noise 30%**.",
-          "Ran **zero-downtime Kubernetes upgrades** across **20+ EKS/GKE clusters**.",
-        ],
-      },
-    ],
+    roles: ["Site Reliability Engineer II", "Site Reliability Engineer III"],
+    period: "2023 – 2026",
+    summary:
+      "Kept a multi-cluster SaaS platform on AWS and GCP reliable: SLOs, incident command, multi-region DR, chaos engineering and AI-assisted operations.",
   },
   {
     company: "BlackRock",
-    location: "Atlanta, GA",
     url: "https://www.blackrock.com",
-    roles: [
-      {
-        title: "Site Reliability Engineer II",
-        period: "Oct 2021 – Mar 2023",
-        highlights: [
-          "**Cut infrastructure costs 20%** through capacity planning and performance tuning.",
-          "Primary on-call for Aladdin, BlackRock's investment platform; led postmortems that **cut repeat incidents 15%**.",
-          "Built a Go-based release-validation framework, **cutting deployment verification time 30%**.",
-          "Hardened AWS/GCP foundations: secure VPCs, least-privilege IAM, and Packer/Ansible images via Terraform.",
-        ],
-      },
-    ],
+    roles: ["Site Reliability Engineer II"],
+    period: "2021 – 2023",
+    summary: "Reliability, cost efficiency and release safety for Aladdin, BlackRock's investment platform.",
   },
   {
     company: "SS&C Intralinks",
-    location: "Waltham, MA",
     url: "https://www.intralinks.com",
-    roles: [
-      {
-        title: "Site Reliability Engineer Intern",
-        period: "Jun 2020 – Jan 2021",
-        highlights: [
-          "Launched a public status page on cloud monitoring and scripted routine ops (log rotation, health checks, restarts) to cut toil.",
-        ],
-      },
-    ],
+    roles: ["Site Reliability Engineer Intern"],
+    period: "2020 – 2021",
+    summary: "Where it started: a public status page, and automating away operational toil.",
   },
-];
-
-export const skills = [
-  { group: "Languages", items: ["Go", "Python", "JavaScript", "React", "Next.js", "Java", "Bash", "SQL", "pytest", "Go testing"] },
-  { group: "Cloud & Serverless", items: ["AWS EKS", "EC2", "Lambda", "Aurora", "MSK", "Amplify", "Bedrock", "VPC", "IAM", "GCP GKE"] },
-  { group: "Containers & GitOps", items: ["Kubernetes", "Karpenter", "Helm", "Docker", "Flux CD", "Argo CD"] },
-  { group: "Linux & Debugging", items: ["Linux administration", "strace", "lsof", "gdb", "tcpdump", "sysstat", "iproute2"] },
-  { group: "IaC & CI/CD", items: ["Terraform", "Terragrunt", "CloudFormation", "Ansible", "Packer", "GitHub Actions", "Jenkins"] },
-  { group: "Reliability", items: ["SLOs & error budgets", "Incident command", "DR (RTO/RPO)", "Chaos engineering (AWS FIS)", "Capacity planning"] },
-  { group: "Observability", items: ["Datadog", "OpenTelemetry", "Prometheus", "Grafana", "CloudWatch", "ELK Stack", "JMeter"] },
-  { group: "Security, Data & AI", items: ["Kyverno", "OPA/Rego", "Vault", "Wiz", "Kafka", "Flink", "Storm", "ClickHouse", "LiteLLM", "Langfuse"] },
 ];
 
 export const education = [
-  {
-    degree: "M.S., Information Systems",
-    school: "Northeastern University",
-    location: "Boston, MA",
-    year: "2021",
-  },
-  {
-    degree: "B.E., Electronics & Telecommunication",
-    school: "Shri G.S. Institute of Technology and Science (SGSITS)",
-    location: "Indore, India",
-    year: "2018",
-  },
+  { degree: "M.S., Information Systems", school: "Northeastern University", year: "2021" },
+  { degree: "B.E., Electronics & Telecommunication", school: "SGSITS, Indore", year: "2018" },
 ];
 
 // GitHub projects. Fetched at build time by scripts/fetch-github-data.mjs.
