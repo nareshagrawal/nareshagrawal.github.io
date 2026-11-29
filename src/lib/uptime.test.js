@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RECENT_FAILURE_MS, barLevel, formatAgo, formatPct, recordCheck, statusHeadline, summarize } from "./uptime.js";
+import { RECENT_FAILURE_MS, barLevel, formatAgo, formatDay, formatPct, recordCheck, statusHeadline, summarize } from "./uptime.js";
 
 describe("recordCheck", () => {
   it("aggregates checks per UTC day and tracks the last result", () => {
@@ -44,6 +44,21 @@ describe("summarize", () => {
     expect(s.last).toEqual({ ok: true });
   });
 
+  it("marks days before monitoring started as 'pre', separate from monitored days with no check", () => {
+    const s = summarize(
+      { days: [{ date: "2026-11-26", checks: 2, ok: 2, msTotal: 200 }, { date: "2026-11-28", checks: 1, ok: 1, msTotal: 90 }] },
+      { window: 4, now },
+    );
+    expect(s.bars.map((b) => b.level)).toEqual(["pre", "ok", "none", "ok"]);
+    expect(s.since).toBe("2026-11-26");
+  });
+
+  it("reports no 'since' when the whole window is monitored history", () => {
+    const s = summarize({ days: [{ date: "2026-11-20", checks: 1, ok: 1, msTotal: 1 }] }, { window: 3, now });
+    expect(s.bars.map((b) => b.level)).toEqual(["none", "none", "none"]);
+    expect(s.since).toBeNull();
+  });
+
   it("tolerates missing or malformed data", () => {
     const s = summarize({ repos: [] }, { window: 2, now });
     expect(s.bars).toHaveLength(2);
@@ -59,6 +74,10 @@ describe("formatting", () => {
     expect(formatPct(99.9999)).toBe("99.99%");
     expect(formatPct(98.765)).toBe("98.76%");
     expect(formatPct(null)).toBe("–");
+  });
+
+  it("formats a UTC day for the legend", () => {
+    expect(formatDay("2026-11-28")).toBe("Nov 28");
   });
 
   it("classifies bars", () => {

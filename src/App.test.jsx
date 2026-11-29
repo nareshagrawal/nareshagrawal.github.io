@@ -110,6 +110,8 @@ describe("App", () => {
     const panel = screen.getByRole("complementary", { name: /live status/i });
     expect(within(panel).getByText("100%")).toBeInTheDocument();
     expect(within(panel).getByText(/120 ms avg/)).toBeInTheDocument();
+    // History starts today, so the legend says when monitoring began instead of "45 days ago".
+    expect(within(panel).getByText(/^since [A-Z][a-z]{2} \d{1,2}$/)).toBeInTheDocument();
   });
 
   it("reports an outage when the latest probe failed", async () => {
