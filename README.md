@@ -34,6 +34,12 @@ GitHub's scheduler is best-effort and can delay or drop runs under load, so the 
 
 Note: GitHub pauses scheduled workflows in repos with no activity for 60 days. If the bars stop updating, re-enable the workflow from the Actions tab.
 
+## Cost
+
+GitHub Actions is free for public repositories on standard runners. The run timing API reports `billable: 0` for every workflow here. Usage is roughly 288 uptime runs a day (about 15 s each), a few deploy runs a day, a daily rebuild, and weekly Dependabot runs.
+
+If the repo is ever made private, the uptime workflow would cost about 8,600 minutes a month, more than GitHub Free's 2,000. Its first step checks visibility through the API, and on a private repo the workflow **disables itself** after one run and leaves a warning. Everything else uses only a few minutes a month.
+
 ## CI/CD
 
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
