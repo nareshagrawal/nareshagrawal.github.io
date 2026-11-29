@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import App from "./App.jsx";
-import { experience } from "./data/profile.js";
+import { caseStudies, experience } from "./data/profile.js";
 
 const snapshot = {
   repos: [
@@ -22,16 +23,37 @@ const snapshot = {
   ],
 };
 
-const jsonResponse = (body, ok = true) => Promise.resolve({ ok, status: ok ? 200 : 500, json: () => Promise.resolve(body) });
+const today = new Date().toISOString().slice(0, 10);
+const uptime = {
+  target: "https://nareshagrawal.com/",
+  last: { at: new Date().toISOString(), ok: true, ms: 120, status: 200 },
+  days: [{ date: today, checks: 10, ok: 10, msTotal: 1200 }],
+};
+
+const json = (body, ok = true) => Promise.resolve({ ok, status: ok ? 200 : 500, json: () => Promise.resolve(body) });
+
+/** Route fetches by URL: github.json snapshot, live GitHub API, uptime history. */
+function mockFetch({ github = () => json(snapshot), api = () => json([]), status = () => json(uptime) } = {}) {
+  const fn = vi.fn((url) => {
+    if (url.endsWith("github.json")) return github();
+    if (url.includes("raw.githubusercontent.com")) return status();
+    return api();
+  });
+  vi.stubGlobal("fetch", fn);
+  return fn;
+}
 
 describe("App", () => {
-  it("renders every section and the full experience history", () => {
-    vi.stubGlobal("fetch", vi.fn(() => jsonResponse(snapshot)));
+  it("renders every section, the case studies and the career timeline", () => {
+    mockFetch();
     render(<App />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Naresh Agrawal" })).toBeInTheDocument();
-    for (const id of ["about", "focus", "experience", "projects", "contact"]) {
+    for (const id of ["about", "focus", "work", "experience", "projects", "contact"]) {
       expect(document.getElementById(id)).not.toBeNull();
+    }
+    for (const c of caseStudies) {
+      expect(screen.getByRole("heading", { level: 3, name: c.title })).toBeInTheDocument();
     }
     for (const job of experience) {
       expect(screen.getByRole("heading", { level: 3, name: new RegExp(job.company.replace(/[()&]/g, ".")) })).toBeInTheDocument();
@@ -40,47 +62,75 @@ describe("App", () => {
     expect(document.body.textContent).not.toMatch(/facebook|instagram|looking for full-time/i);
     // Portfolio, not resume: role-level accomplishment detail stays in the resume.
     expect(document.body.textContent).not.toMatch(/14K\+ LOC|2,000\+ vulnerabilities|97 tests/);
+    // Old repos must not advertise how old they are.
+    expect(document.body.textContent).not.toMatch(/Updated (Jun|May|Sep|Feb)/);
+  });
+
+  it("server-renders real content (pre-render) without touching the network", () => {
+    const fetchMock = mockFetch();
+    const html = renderToString(<App />);
+    expect(html).toContain("Naresh Agrawal");
+    expect(html).toContain(caseStudies[0].title);
+    expect(html).toContain("Checking status");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("shows live uptime from the probe history", async () => {
+    mockFetch();
+    render(<App />);
+    expect(await screen.findByText("All systems operational")).toBeInTheDocument();
+    expect(screen.getByText("100%")).toBeInTheDocument();
+    expect(screen.getByText(/120 ms avg/)).toBeInTheDocument();
+  });
+
+  it("reports an outage when the latest probe failed", async () => {
+    mockFetch({ status: () => json({ ...uptime, last: { ...uptime.last, ok: false, status: 503 } }) });
+    render(<App />);
+    expect(await screen.findByText("Investigating an outage")).toBeInTheDocument();
+  });
+
+  it("degrades gracefully when uptime data is unavailable", async () => {
+    mockFetch({ status: () => json({}, false) });
+    render(<App />);
+    expect(await screen.findByText("Status data unavailable")).toBeInTheDocument();
   });
 
   it("renders stars and language breakdown from the build-time snapshot", async () => {
-    const fetchMock = vi.fn(() => jsonResponse(snapshot));
-    vi.stubGlobal("fetch", fetchMock);
+    const fetchMock = mockFetch();
     render(<App />);
 
     const card = (await screen.findByRole("link", { name: /^Uber/ })).closest("article");
     expect(within(card).getByLabelText("6 stars on GitHub")).toHaveTextContent("6");
     expect(within(card).getByText("JavaScript")).toBeInTheDocument();
     expect(within(card).getByRole("img", { name: "JavaScript 80%, HCL 20%" })).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toMatch(/github\.json$/);
+    expect(fetchMock.mock.calls.filter(([u]) => u.includes("api.github.com"))).toHaveLength(0);
   });
 
   it("falls back to a single live GitHub API call when the snapshot is missing", async () => {
-    const fetchMock = vi.fn((url) =>
-      url.endsWith("github.json")
-        ? jsonResponse({}, false)
-        : jsonResponse([
-            {
-              name: "ECS",
-              fork: false,
-              archived: false,
-              stargazers_count: 1,
-              language: "HCL",
-              html_url: "https://github.com/nareshagrawal/ECS",
-              pushed_at: "2021-06-14T00:00:00Z",
-            },
-          ]),
-    );
-    vi.stubGlobal("fetch", fetchMock);
+    const fetchMock = mockFetch({
+      github: () => json({}, false),
+      api: () =>
+        json([
+          {
+            name: "ECS",
+            fork: false,
+            archived: false,
+            stargazers_count: 1,
+            language: "HCL",
+            html_url: "https://github.com/nareshagrawal/ECS",
+            pushed_at: "2021-06-14T00:00:00Z",
+          },
+        ]),
+    });
     render(<App />);
 
     expect(await screen.findByLabelText("1 star on GitHub")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "HCL 100%" })).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls.filter(([u]) => u.includes("api.github.com"))).toHaveLength(1);
   });
 
   it("shows a friendly message when GitHub is unreachable", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("network down"))));
+    mockFetch({ github: () => Promise.reject(new TypeError("network down")), api: () => Promise.reject(new TypeError("network down")) });
     render(<App />);
     expect(await screen.findByText(/GitHub's API didn't respond/)).toBeInTheDocument();
   });

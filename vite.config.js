@@ -10,7 +10,7 @@ const CSP = [
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self' https://api.github.com",
+  "connect-src 'self' https://api.github.com https://raw.githubusercontent.com",
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

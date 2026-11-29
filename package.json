@@ -15,7 +15,7 @@
   "scripts": {
     "dev": "vite",
     "fetch:github": "node scripts/fetch-github-data.mjs",
-    "build": "npm run fetch:github && vite build",
+    "build": "npm run fetch:github && vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",

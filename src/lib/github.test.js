@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatUpdated, languageBreakdown, normalizeRepo, selectRepos } from "./github.js";
+import { languageBreakdown, normalizeRepo, selectRepos } from "./github.js";
 
 const repo = (name, extra = {}) => ({
   name,
@@ -54,18 +54,5 @@ describe("normalizeRepo", () => {
     const out = normalizeRepo(repo("y", { language: null, description: null }));
     expect(out.languages).toEqual([]);
     expect(out.description).toBe("");
-  });
-});
-
-describe("formatUpdated", () => {
-  const now = new Date("2026-11-28T12:00:00Z");
-  it.each([
-    ["2026-11-28T11:30:00Z", "Updated just now"],
-    ["2026-11-28T09:00:00Z", "Updated 3 hours ago"],
-    ["2026-11-27T11:00:00Z", "Updated 1 day ago"],
-    ["2021-06-14T00:00:00Z", "Updated Jun 2021"],
-    ["not-a-date", ""],
-  ])("%s -> %s", (iso, expected) => {
-    expect(formatUpdated(iso, now)).toBe(expected);
   });
 });

@@ -3,6 +3,7 @@
 
 # build output
 /dist
+/dist-ssr
 /coverage
 
 # generated at build time by scripts/fetch-github-data.mjs

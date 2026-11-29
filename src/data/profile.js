@@ -23,12 +23,55 @@ export const profile = {
   ],
 };
 
-// Headline numbers, shown on the hero "status page".
+// Career highlights under the live status bars in the hero.
 export const metrics = [
-  { label: "Availability sustained across 30+ services", value: "99.9%" },
-  { label: "MTTR reduction with AI-assisted triage", value: "−40%" },
+  { label: "MTTR cut with AI-assisted alert triage", value: "−40%" },
+  { label: "Regional failover, proven in drills", value: "<15 min" },
   { label: "Kubernetes clusters operated (EKS/GKE)", value: "60+" },
-  { label: "DR failover, validated by drills", value: "<15 min RTO" },
+  { label: "Latent failure modes found by chaos tests", value: "10+" },
+];
+
+// Case studies: the story behind a few results. Context, not confidential detail.
+export const caseStudies = [
+  {
+    id: "dr",
+    title: "Failing over a region with one flag",
+    context: "HPE · Multi-region AWS",
+    metric: { value: "<15 min", label: "recovery time (RTO), with under 5 min of data loss (RPO)" },
+    challenge:
+      "Disaster recovery that lives in a runbook tends to fail the one time it's needed: steps drift, dependencies change, and nobody has run it end to end.",
+    approach:
+      "Designed a warm-standby deployment in a second AWS region, kept ready to take traffic. Failing over became a single flag rather than a sequence of manual steps.",
+    outcome:
+      "Recovery stopped being a plan and became a practice: failover drills validated a recovery time under 15 minutes and data loss under 5 minutes.",
+    tags: ["AWS", "Terraform", "Disaster recovery"],
+  },
+  {
+    id: "triage",
+    title: "Giving on-call engineers a memory",
+    context: "HPE · Incident response",
+    metric: { value: "−40%", label: "mean time to resolve (MTTR)" },
+    challenge:
+      "On-call engineers often start each alert from scratch, even when a similar incident has already been solved and written up. Finding that write-up under pressure is the slow part.",
+    approach:
+      "Built an AI triage service on Amazon Bedrock for Datadog alerts. It uses retrieval-augmented generation over past incidents to suggest a likely fix in Jira.",
+    outcome:
+      "Responders begin with context instead of a search, and mean time to resolve dropped by 40%.",
+    tags: ["Amazon Bedrock", "RAG", "Datadog", "Python"],
+  },
+  {
+    id: "chaos",
+    title: "Breaking things on purpose",
+    context: "HPE · Chaos engineering",
+    metric: { value: "10+", label: "latent failure modes found and fixed before users hit them" },
+    challenge:
+      "Some failure modes only show up when real infrastructure misbehaves, and finding them during an incident is the most expensive way to learn.",
+    approach:
+      "Introduced chaos engineering to the team with AWS Fault Injection Service, running 20+ controlled experiments against our infrastructure to see how it really behaves when things fail.",
+    outcome:
+      "Found and fixed 10+ latent failure modes before users ran into them. In the same spirit, re-architected an Apache Storm cluster on Auto Scaling groups so replacing a node went from a ~30 minute outage to zero downtime.",
+    tags: ["AWS FIS", "Auto Scaling", "Apache Storm"],
+  },
 ];
 
 // "What I do": themes of the work, not a list of resume bullets.
@@ -112,7 +155,7 @@ export const education = [
 // GitHub projects. Fetched at build time by scripts/fetch-github-data.mjs.
 export const github = {
   username: "nareshagrawal",
-  limit: 6,
+  limit: 3,
   // Repos hidden from the Projects section (forks and archived repos are always hidden).
   exclude: ["nareshagrawal.github.io"],
 };

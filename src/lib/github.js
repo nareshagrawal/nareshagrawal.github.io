@@ -73,15 +73,3 @@ export function normalizeRepo(repo, languages) {
     languages: breakdown,
   };
 }
-
-/** Human-friendly "updated" label. Deterministic for a given `now` (used in tests). */
-export function formatUpdated(iso, now = new Date()) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  const hours = Math.floor((now - date) / 36e5);
-  if (hours < 1) return "Updated just now";
-  if (hours < 24) return `Updated ${hours} hour${hours === 1 ? "" : "s"} ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `Updated ${days} day${days === 1 ? "" : "s"} ago`;
-  return `Updated ${new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(date)}`;
-}
