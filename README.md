@@ -2,7 +2,7 @@
 
 Personal site of Naresh Agrawal, Senior Site Reliability Engineer. Live at **https://nareshagrawal.com**.
 
-A static React 19 + Vite site served by GitHub Pages from the `gh-pages` branch. It has two runtime dependencies (`react`, `react-dom`), uses no CDN, and ships with a strict Content-Security-Policy.
+A static React 19 + Vite site on GitHub Pages, deployed straight from GitHub Actions (no build-output branch). It has two runtime dependencies (`react`, `react-dom`), uses no CDN, and ships with a strict Content-Security-Policy.
 
 ## Editing content
 
@@ -36,9 +36,9 @@ Note: GitHub pauses scheduled workflows in repos with no activity for 60 days. I
 
 ## Cost
 
-GitHub Actions is free for public repositories on standard runners. The run timing API reports `billable: 0` for every workflow here. Usage is roughly 288 uptime runs a day (about 15 s each), a few deploy runs a day, a daily rebuild, and weekly Dependabot runs.
+GitHub Actions is free for public repositories on standard runners. The run timing API reports `billable: 0` for every workflow here. Usage is roughly 24 uptime runs a day (about 15 s each), a few deploy runs a day, a daily rebuild, and weekly Dependabot runs.
 
-If the repo is ever made private, the uptime workflow would cost about 8,600 minutes a month, more than GitHub Free's 2,000. Its first step checks visibility through the API, and on a private repo the workflow **disables itself** after one run and leaves a warning. Everything else uses only a few minutes a month.
+If the repo is ever made private, the uptime workflow would use about 720 of GitHub Free's 2,000 minutes a month. Its first step checks visibility through the API, and on a private repo the workflow **disables itself** after one run and leaves a warning. Everything else uses only a few minutes a month.
 
 ## CI/CD
 
@@ -47,12 +47,14 @@ If the repo is ever made private, the uptime workflow would cost about 8,600 min
 | Trigger | What happens |
 | --- | --- |
 | Pull request | `npm ci`, `npm audit`, lint, tests, build (with pre-render), dependency review |
-| Push to `main` | Same checks, then publish `dist/` to `gh-pages` and verify the live site serves the new build |
-| Daily (06:17 UTC) | Rebuild and redeploy only if GitHub data changed (fresh star counts) |
+| Push to `main` | Same checks, then deploy the build artifact with `actions/deploy-pages` and verify the live site serves the new build |
+| Daily (06:17 UTC) | Rebuild; deploy only if the page or GitHub data differ from what is live (fresh star counts) |
 | Manual | `workflow_dispatch` from the Actions tab |
 
-Every action is pinned to a commit SHA, and Dependabot keeps npm packages and actions current. The `CNAME` lives in `public/`, so the custom domain survives every deploy.
+Every action is pinned to a commit SHA, and Dependabot keeps npm packages and actions current. The deploy job can create a Pages deployment (`pages: write`, `id-token: write`) but has no write access to the repository. The custom domain is set once in **Settings → Pages** (source: GitHub Actions), so there is no `CNAME` file.
 
-**Rollback:** revert the commit on `main` and push, or reset `gh-pages` to an earlier deploy commit. Each deploy is a separate commit on that branch.
+**Branch protection:** rulesets require a pull request with passing CI (build and dependency review) to change `main`, and block force-pushes and deletion. `uptime-data` cannot be deleted.
 
-**Manual deploy (fallback):** `npm run deploy` runs all checks and publishes `dist/` to `gh-pages` with the [`gh-pages`](https://www.npmjs.com/package/gh-pages) CLI.
+**Rollback:** revert the change on `main` through a pull request, or re-run an earlier successful `CI / Deploy` run from the Actions tab to redeploy its build.
+
+**Manual deploy:** run `CI / Deploy` from the Actions tab (`workflow_dispatch`).
