@@ -7,9 +7,11 @@ name: Uptime check
 
 on:
   schedule:
-    # Off-peak minutes: GitHub delays or drops scheduled runs at busy times, especially
-    # the top of the hour. Gaps show as fewer checks per day, never as downtime.
-    - cron: "7,22,37,52 * * * *"
+    # Every 5 minutes (GitHub's minimum), offset from the top of the hour. GitHub's
+    # scheduler is best-effort: runs can be delayed or dropped under load, so we schedule
+    # densely and treat gaps as "fewer checks", never as downtime. The status panel
+    # flags data older than 2 hours as stale instead of claiming everything is fine.
+    - cron: "4-59/5 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -31,11 +33,32 @@ env:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # A probe takes at most ~45 s (3 attempts x 10 s timeout + 2 x 5 s backoff); 3 min caps a stuck run.
+    timeout-minutes: 3
     permissions:
       contents: write # push to the uptime-data branch only
+      actions: write # cost guard below may disable this workflow
     steps:
+      # Cost guard. Actions minutes are free for public repos (billable = 0, verified via the
+      # run timing API). At ~288 runs/day, each rounded up to a full minute, a private repo
+      # would burn ~8,600 min/month, over the 2,000 included in GitHub Free. Scheduled runs
+      # carry no event payload, so check visibility via the API; if private, disable this
+      # workflow so at most one run's minute is ever spent.
+      - name: Cost guard (public repos only)
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = "false" ]; then
+            echo "public=true" >> "$GITHUB_OUTPUT"
+          else
+            gh workflow disable uptime.yml --repo "$GITHUB_REPOSITORY"
+            echo "::warning title=Uptime monitoring disabled::This repository is private, so Actions minutes are no longer free. The workflow disabled itself; re-enable it from the Actions tab if you accept the cost."
+            echo "public=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.guard.outputs.public == 'true'
         with:
           persist-credentials: false
           sparse-checkout: |
@@ -43,10 +66,12 @@ jobs:
             src/lib
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.guard.outputs.public == 'true'
         with:
           node-version-file: .nvmrc
 
       - name: Load previous history
+        if: steps.guard.outputs.public == 'true'
         run: |
           if git fetch -q --depth=1 origin "$DATA_BRANCH" 2>/dev/null; then
             git show "FETCH_HEAD:uptime.json" > uptime.json
@@ -55,10 +80,12 @@ jobs:
           fi
 
       - name: Probe nareshagrawal.com
+        if: steps.guard.outputs.public == 'true'
         id: probe
         run: node scripts/uptime-probe.mjs uptime.json
 
       - name: Publish history
+        if: steps.guard.outputs.public == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -74,7 +101,7 @@ jobs:
               push -q --force "https://github.com/${GITHUB_REPOSITORY}.git" "HEAD:$DATA_BRANCH"
 
       - name: Alert on failure
-        if: steps.probe.outputs.ok != 'true'
+        if: steps.guard.outputs.public == 'true' && steps.probe.outputs.ok != 'true'
         run: |
           echo "::error title=nareshagrawal.com is DOWN::${{ steps.probe.outputs.reason }}"
           exit 1

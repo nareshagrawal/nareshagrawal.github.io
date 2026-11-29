@@ -450,6 +450,10 @@ ol {
   animation: pulse 2.4s ease-out infinite;
 }
 
+.status__dot--warn {
+  background: #d29922;
+}
+
 .status__dot--bad {
   background: #f85149;
 }

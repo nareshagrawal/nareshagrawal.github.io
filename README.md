@@ -28,9 +28,17 @@ npm run preview    # serve dist/ locally
 
 ## Live status panel (synthetic monitoring)
 
-The status bars in the hero show real uptime. [`.github/workflows/uptime.yml`](.github/workflows/uptime.yml) probes https://nareshagrawal.com about every 15 minutes (at off-peak minutes) with [`scripts/uptime-probe.mjs`](scripts/uptime-probe.mjs). A probe passes on HTTP 200 with the expected content, and gets 3 attempts to ride out runner network blips. Each result goes into `uptime.json` on the orphan `uptime-data` branch as a single squashed commit (90 days of daily aggregates). The page reads that file from `raw.githubusercontent.com`. A failed probe fails the run, and GitHub emails you about the failed workflow, so the check also works as an alert.
+The status bars in the hero show real uptime. [`.github/workflows/uptime.yml`](.github/workflows/uptime.yml) probes https://nareshagrawal.com every 5 minutes with [`scripts/uptime-probe.mjs`](scripts/uptime-probe.mjs). A probe passes on HTTP 200 with the expected content, and gets 3 attempts to ride out runner network blips. Each result goes into `uptime.json` on the orphan `uptime-data` branch as a single squashed commit (90 days of daily aggregates). The page reads that file from `raw.githubusercontent.com`. A failed probe fails the run, and GitHub emails you about the failed workflow, so the check also works as an alert.
+
+GitHub's scheduler is best-effort and can delay or drop runs under load, so the workflow is scheduled at the 5-minute minimum and gaps only mean fewer checks per day. If the newest check is more than 2 hours old, the panel shows "Monitoring data is stale" rather than "All systems operational".
 
 Note: GitHub pauses scheduled workflows in repos with no activity for 60 days. If the bars stop updating, re-enable the workflow from the Actions tab.
+
+## Cost
+
+GitHub Actions is free for public repositories on standard runners. The run timing API reports `billable: 0` for every workflow here. Usage is roughly 288 uptime runs a day (about 15 s each), a few deploy runs a day, a daily rebuild, and weekly Dependabot runs.
+
+If the repo is ever made private, the uptime workflow would cost about 8,600 minutes a month, more than GitHub Free's 2,000. Its first step checks visibility through the API, and on a private repo the workflow **disables itself** after one run and leaves a warning. Everything else uses only a few minutes a month.
 
 ## CI/CD
 

@@ -2,18 +2,11 @@ import Icon from "./Icon.jsx";
 import { metrics, profile } from "../data/profile.js";
 import { useTypewriter } from "../hooks/useTypewriter.js";
 import { useUptime } from "../hooks/useUptime.js";
-import { formatAgo, formatPct, summarize } from "../lib/uptime.js";
+import { formatAgo, formatPct, statusHeadline, summarize } from "../lib/uptime.js";
 
 const WINDOW_DAYS = 45;
 const PLACEHOLDER_BARS = Array.from({ length: WINDOW_DAYS }, (_, i) => ({ date: `d${i}`, pct: null, checks: 0, level: "none" }));
 
-function headline(status, last) {
-  if (status === "loading") return { tone: "pending", text: "Checking status…" };
-  if (status === "error" || !last) return { tone: "pending", text: "Status data unavailable" };
-  return last.ok
-    ? { tone: "ok", text: "All systems operational" }
-    : { tone: "bad", text: "Investigating an outage" };
-}
 
 function StatusBoard() {
   const { status, data } = useUptime();
@@ -22,7 +15,7 @@ function StatusBoard() {
     status === "ready"
       ? summarize(data, { window: WINDOW_DAYS })
       : { bars: PLACEHOLDER_BARS, uptimePct: null, avgMs: null, last: null };
-  const head = headline(status, summary.last);
+  const head = statusHeadline(status, summary.last);
 
   return (
     <aside className="status" aria-label="Live status of this site and career highlights">
@@ -60,7 +53,7 @@ function StatusBoard() {
         <span>today</span>
       </div>
       <p className="status__note">
-        Real synthetic checks of this site every 15 min,{" "}
+        Real synthetic checks of this site every 5 min,{" "}
         <a href={`${profile.links.github}/nareshagrawal.github.io/blob/main/.github/workflows/uptime.yml`} target="_blank" rel="noopener noreferrer">
           run from GitHub Actions
         </a>

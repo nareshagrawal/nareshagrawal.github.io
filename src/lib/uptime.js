@@ -87,3 +87,17 @@ export function formatAgo(iso, now = new Date()) {
   if (hours < 48) return `${hours} h ago`;
   return `${Math.round(hours / 24)} days ago`;
 }
+
+// Probes are scheduled every 5 min, but GitHub's scheduler is best-effort.
+// Never claim "operational" from data older than this.
+export const STALE_AFTER_MS = 2 * 60 * 60 * 1000;
+
+/** Headline for the status panel from the fetch state and the latest probe result. */
+export function statusHeadline(status, last, now = Date.now()) {
+  if (status === "loading") return { tone: "pending", text: "Checking status…" };
+  if (status === "error" || !last) return { tone: "pending", text: "Status data unavailable" };
+  if (!(now - Date.parse(last.at) <= STALE_AFTER_MS)) return { tone: "warn", text: "Monitoring data is stale" };
+  return last.ok
+    ? { tone: "ok", text: "All systems operational" }
+    : { tone: "bad", text: "Investigating an outage" };
+}
