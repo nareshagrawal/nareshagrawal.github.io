@@ -4,7 +4,7 @@ import { profile } from "../data/profile.js";
 
 export default function Contact() {
   return (
-    <Section id="contact" eyebrow="05 · Contact" title="Let's talk shop" className="section--alt">
+    <Section id="contact" eyebrow="Contact" title="Let's talk shop" className="section--alt">
       <div className="contact">
         <p className="contact__lead">
           Reliability, platform engineering, Kubernetes, or a good on-call war story: I'm always happy to

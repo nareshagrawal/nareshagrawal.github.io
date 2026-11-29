@@ -81,7 +81,7 @@ export default function Projects() {
   const { status, projects } = useGitHubProjects();
 
   return (
-    <Section id="projects" eyebrow="03 · Projects" title="Selected work on GitHub" className="section--alt">
+    <Section id="projects" eyebrow="Projects" title="Selected work on GitHub" className="section--alt">
       <div className="projects" aria-busy={status === "loading"}>
         {status === "loading" &&
           Array.from({ length: github.limit }, (_, i) => <SkeletonCard key={i} />)}

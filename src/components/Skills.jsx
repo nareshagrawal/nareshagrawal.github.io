@@ -3,7 +3,7 @@ import { skills } from "../data/profile.js";
 
 export default function Skills() {
   return (
-    <Section id="skills" eyebrow="04 · Skills" title="Toolbox">
+    <Section id="skills" eyebrow="Skills" title="Toolbox">
       <div className="skills">
         {skills.map(({ group, items }) => (
           <div key={group} className="skills__group">

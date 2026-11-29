@@ -5,7 +5,7 @@ import photo from "../assets/naresh.jpg";
 
 export default function About() {
   return (
-    <Section id="about" eyebrow="01 · About" title="Reliability is a feature">
+    <Section id="about" eyebrow="About" title="Reliability is a feature">
       <div className="about">
         <img
           className="about__photo"
