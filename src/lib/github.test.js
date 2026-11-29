@@ -1,5 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { languageBreakdown, normalizeRepo, selectRepos } from "./github.js";
+import { languageBreakdown, normalizeRepo, selectRepos, withLiveStars } from "./github.js";
+
+describe("withLiveStars", () => {
+  const projects = [
+    { name: "Weather-Alert-API", stars: 0, languages: [{ name: "Java" }] },
+    { name: "Other", stars: 2, languages: [] },
+  ];
+
+  it("updates only star counts, matching names case-insensitively", () => {
+    const out = withLiveStars(projects, [{ name: "weather-alert-api", stargazers_count: 1, language: "Go" }]);
+    expect(out[0]).toEqual({ name: "Weather-Alert-API", stars: 1, languages: [{ name: "Java" }] });
+    expect(out[1]).toBe(projects[1]);
+  });
+
+  it("returns the same array when nothing changed or the response is unusable", () => {
+    expect(withLiveStars(projects, [{ name: "Other", stargazers_count: 2 }])).toBe(projects);
+    expect(withLiveStars(projects, { message: "API rate limit exceeded" })).toBe(projects);
+    expect(withLiveStars(projects, [{ name: "Other", stargazers_count: "9" }, null])).toBe(projects);
+  });
+});
 
 const repo = (name, extra = {}) => ({
   name,

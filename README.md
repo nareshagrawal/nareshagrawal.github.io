@@ -75,7 +75,7 @@ flowchart LR
   prerender --> dist[("dist/")]
 ```
 
-- **GitHub data at build time.** [`scripts/fetch-github-data.mjs`](scripts/fetch-github-data.mjs) calls the GitHub API once in CI and writes `github.json` (stars and language breakdown per repo). Visitors load that file from the same origin and never hit GitHub's anonymous rate limit. If it is missing, the page makes one live API call instead.
+- **GitHub data: snapshot first, live stars second.** [`scripts/fetch-github-data.mjs`](scripts/fetch-github-data.mjs) calls the GitHub API in CI and writes `github.json` (stars and language breakdown per repo), which the page shows immediately. The browser then makes **one** live call (`/users/nareshagrawal/repos`) to refresh star counts, so a new star shows up without waiting for a rebuild. If GitHub is slow or rate-limited (60 requests/hour per visitor), the snapshot stays on screen. If the snapshot is missing, that same single call provides the cards.
 - **Content-Security-Policy.** Injected by a Vite plugin in [`vite.config.js`](vite.config.js) at build time only, since the dev server needs inline scripts.
 - **Pre-rendering.** [`src/entry-server.jsx`](src/entry-server.jsx) renders the app to HTML and [`scripts/prerender.mjs`](scripts/prerender.mjs) bakes it into `index.html`. In the browser, React hydrates that HTML instead of rendering from scratch.
 

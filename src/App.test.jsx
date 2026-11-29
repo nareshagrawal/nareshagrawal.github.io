@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import App from "./App.jsx";
 import { caseStudies, experience, github, toolsFocus } from "./data/profile.js";
@@ -136,7 +136,35 @@ describe("App", () => {
     expect(within(card).getByLabelText("6 stars on GitHub")).toHaveTextContent("6");
     expect(within(card).getByText("JavaScript")).toBeInTheDocument();
     expect(within(card).getByRole("img", { name: "JavaScript 80%, HCL 20%" })).toBeInTheDocument();
-    expect(fetchMock.mock.calls.filter(([u]) => u.includes("api.github.com"))).toHaveLength(0);
+    // Exactly one live call (the star refresh), never one per repo.
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([u]) => u.includes("api.github.com"))).toHaveLength(1));
+  });
+
+  it("refreshes star counts live after showing the snapshot", async () => {
+    mockFetch({
+      api: () =>
+        json([
+          { name: "Weather-Alert-API", stargazers_count: 1 },
+          { name: "multi-cloud-ride-booking", stargazers_count: 7 },
+        ]),
+    });
+    render(<App />);
+
+    const featured = screen.getByRole("heading", { level: 3, name: /^Weather-Alert-API/ }).closest("article");
+    expect(await within(featured).findByLabelText("1 star on GitHub")).toBeInTheDocument();
+    const card = (await screen.findByRole("link", { name: /^multi-cloud-ride-booking/ })).closest("article");
+    expect(await within(card).findByLabelText("7 stars on GitHub")).toBeInTheDocument();
+    // Languages still come from the snapshot.
+    expect(within(card).getByRole("img", { name: "JavaScript 80%, HCL 20%" })).toBeInTheDocument();
+  });
+
+  it("keeps the snapshot stars when the live refresh is rate-limited", async () => {
+    mockFetch({ api: () => json({ message: "API rate limit exceeded" }, false) });
+    render(<App />);
+
+    const card = (await screen.findByRole("link", { name: /^multi-cloud-ride-booking/ })).closest("article");
+    expect(within(card).getByLabelText("6 stars on GitHub")).toBeInTheDocument();
+    expect(screen.queryByText(/GitHub's API didn't respond/)).not.toBeInTheDocument();
   });
 
   it("falls back to a single live GitHub API call when the snapshot is missing", async () => {

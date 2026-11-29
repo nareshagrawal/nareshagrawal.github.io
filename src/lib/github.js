@@ -62,6 +62,24 @@ export function languageBreakdown(bytesByLanguage = {}, max = 4) {
   return top.map((l) => ({ ...l, pct: Math.round(l.pct * 10) / 10, color: languageColor(l.name) }));
 }
 
+/**
+ * Update star counts on already-loaded project cards from a live `/users/:user/repos`
+ * response. Only stars change; everything else stays from the build-time snapshot.
+ * Returns the same array when nothing changed, so React can skip the re-render.
+ */
+export function withLiveStars(projects, liveRepos) {
+  if (!Array.isArray(liveRepos)) return projects;
+  const live = new Map(liveRepos.map((r) => [String(r?.name).toLowerCase(), r?.stargazers_count]));
+  let changed = false;
+  const next = projects.map((p) => {
+    const stars = live.get(p.name.toLowerCase());
+    if (!Number.isInteger(stars) || stars < 0 || stars === p.stars) return p;
+    changed = true;
+    return { ...p, stars };
+  });
+  return changed ? next : projects;
+}
+
 /** Shape of a project card. `languages` is optional: falls back to the repo's primary language. */
 export function normalizeRepo(repo, languages) {
   const breakdown = languages
