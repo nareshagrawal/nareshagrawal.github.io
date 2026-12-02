@@ -7,15 +7,17 @@ export default function About() {
   return (
     <Section id="about" eyebrow="About" title="Reliability is a feature">
       <div className="about">
-        <img
-          className="about__photo"
-          src={photo}
-          alt={`Portrait of ${profile.name}`}
-          width="240"
-          height="240"
-          loading="lazy"
-          decoding="async"
-        />
+        {/* Wrapper carries the offset accent frame (an <img> can't have ::before). */}
+        <div className="about__photo">
+          <img
+            src={photo}
+            alt={`Portrait of ${profile.name}`}
+            width="240"
+            height="300"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
         <div className="about__body">
           {profile.about.map((p) => (
             <p key={p.slice(0, 24)}>
