@@ -617,12 +617,29 @@ ol {
   align-items: start;
 }
 
+/* Portrait (4:5) with an offset accent frame behind it. */
 .about__photo {
+  position: relative;
   width: 240px;
-  height: 240px;
+  aspect-ratio: 4 / 5;
+  margin: 0 14px 14px 0; /* room for the offset frame */
+}
+
+.about__photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate(14px, 14px);
+  border: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: var(--radius);
+}
+
+.about__photo img {
+  position: relative;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border-radius: 50%;
-  border: 4px solid var(--surface);
+  border-radius: var(--radius);
   box-shadow: var(--shadow), 0 0 0 1px var(--border);
 }
 
@@ -663,8 +680,7 @@ ol {
   }
 
   .about__photo {
-    width: 160px;
-    height: 160px;
+    width: 180px;
   }
 }
 
